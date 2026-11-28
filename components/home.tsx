@@ -95,28 +95,34 @@ export function Home({
           All notices <ArrowRight size={17} />
         </Link>
       </div>
-      <section className="section intro-section" data-reveal>
-        <div>
-          <h2>
-            Big ideas.
-            <br />
-            Real-world <em>impact.</em>
-          </h2>
-        </div>
-        <div>
-          <p className="large-copy">
-            Technology changes the world.
-            <br />
-            We prepare the people who change technology.
-          </p>
-          <p>
-            At IIIT Lucknow, strong foundations meet fearless exploration.
-            Discover a community where learning goes beyond the classroom,
-            research asks bigger questions, and your next idea has room to grow.
-          </p>
-          <Link className="text-link" href="/about/at-a-glance">
-            Meet your institute <ArrowUpRight size={18} />
-          </Link>
+      <section
+        className="director-message-section"
+        aria-labelledby="director-message-heading"
+      >
+        <div className="director-message-frame">
+          <div className="director-message-left">
+            <div className="director-message-bg" aria-hidden="true" />
+            <div className="director-message-content">
+              <h2 id="director-message-heading">Director&apos;s Message</h2>
+              <p>
+                Welcome to the Indian Institute of Information Technology,
+                Lucknow, an institute of national importance. IIITs have a
+                tradition of producing best-in-class human resources in IT and
+                connecting multi-dimensional aspects of IT such as
+                manufacturing, design, and management.
+              </p>
+              <Link className="director-read-more" href="/about/directorate">
+                Read More
+              </Link>
+            </div>
+          </div>
+          <div className="director-message-right">
+            <img
+              src="/assets/images/dr-manindra-agrawal.png"
+              alt="Dr. Manindra Agrawal, Officiating Director, IIIT Lucknow"
+              className="director-portrait"
+            />
+          </div>
         </div>
       </section>
       <section className="section emblem-section" data-reveal>
