@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   ArrowUpRight,
   ArrowRight,
@@ -19,11 +19,12 @@ import {
   Shield,
   LogOut,
 } from "lucide-react";
-import { useDemo, useI18n } from "./provider";
+import { useDemo, useDocumentTitle, useI18n } from "./provider";
 import { LanguageSwitcher, Login, Modal } from "./shell";
 import { roles, Role, courses } from "@/lib/catalog";
 import { download, gradePoint, gpa, validMarks, DemoState } from "@/lib/demo";
 import {
+  getLocalizedAuditEntry,
   getLocalizedCourse,
   getLocalizedFeeName,
   getLocalizedRole,
@@ -80,6 +81,10 @@ export function Portal({
   const localizedRole = getLocalizedRole(role, lang);
   const moduleLabel = (m: string) =>
     t(`portal.modules.${m}`) || t("portal.headerModuleFallback");
+
+  useDocumentTitle(
+    `${allowed ? moduleLabel(module) : t("portal.unauthorizedTitle")} · ${localizedRole} | ${t("common.instituteShort")}`,
+  );
 
   return (
     <div className="portal">
@@ -210,7 +215,7 @@ export function Portal({
                   {data.audit.length ? (
                     data.audit.map((a, i) => (
                       <p className="audit-line" key={i}>
-                        {a}
+                        {getLocalizedAuditEntry(a, lang)}
                       </p>
                     ))
                   ) : (
@@ -338,7 +343,7 @@ function Overview({ role, roleSlug }: { role: Role; roleSlug: string }) {
         <h3>{t("portal.overview.recentActivity")}</h3>
         {data.audit.slice(0, 5).map((a, i) => (
           <p className="audit-line" key={i}>
-            {a}
+            {getLocalizedAuditEntry(a, lang)}
           </p>
         ))}
         {!data.audit.length && (
@@ -1234,7 +1239,11 @@ function Requests() {
           data.requests.map((r) => {
             const idx = reqTypesEn.indexOf(r.type);
             const displayType =
-              idx >= 0 && reqTypes[idx] ? reqTypes[idx] : r.type;
+              r.type === "Enquiry"
+                ? t("portal.requests.enquiryType")
+                : idx >= 0 && reqTypes[idx]
+                  ? reqTypes[idx]
+                  : r.type;
             return (
               <div className="list-link" key={r.id}>
                 <div>
@@ -1334,6 +1343,10 @@ function Content() {
   const { lang, t } = useI18n();
   const [hero, setHero] = useState(data.hero);
   const [stats, setStats] = useState(data.stats);
+  useEffect(() => {
+    setHero(data.hero);
+    setStats(data.stats);
+  }, [data.hero, data.stats]);
   const statLabels =
     (lookupRaw(lang, "portal.content.statLabels") as string[]) || [];
 
@@ -1422,7 +1435,7 @@ function TenderManager() {
   const { data, update, toast } = useDemo();
   const { lang, t } = useI18n();
   const [selected, setSelected] = useState(data.tenders[0].id);
-  const item = data.tenders.find((x) => x.id === selected)!;
+  const item = data.tenders.find((x) => x.id === selected) || data.tenders[0];
 
   return (
     <>
@@ -1430,10 +1443,7 @@ function TenderManager() {
         <h3>{t("portal.tenderManager.heading")}</h3>
         <label>
           {t("portal.tenderManager.tenderLabel")}
-          <select
-            value={selected}
-            onChange={(e) => setSelected(e.target.value)}
-          >
+          <select value={item.id} onChange={(e) => setSelected(e.target.value)}>
             {data.tenders.map((raw) => {
               const lt = getLocalizedTender(raw, lang);
               return (
@@ -1453,7 +1463,7 @@ function TenderManager() {
                 (d) => ({
                   ...d,
                   tenders: d.tenders.map((x) =>
-                    x.id === selected ? { ...x, status: e.target.value } : x,
+                    x.id === item.id ? { ...x, status: e.target.value } : x,
                   ),
                 }),
                 "Tender status changed",
@@ -1482,7 +1492,7 @@ function TenderManager() {
               update((d) => ({
                 ...d,
                 tenders: d.tenders.map((x) =>
-                  x.id === selected ? { ...x, closing: e.target.value } : x,
+                  x.id === item.id ? { ...x, closing: e.target.value } : x,
                 ),
               }))
             }
@@ -1496,7 +1506,7 @@ function TenderManager() {
               update((d) => ({
                 ...d,
                 tenders: d.tenders.map((x) =>
-                  x.id === selected ? { ...x, corrigenda: e.target.value } : x,
+                  x.id === item.id ? { ...x, corrigenda: e.target.value } : x,
                 ),
               }))
             }

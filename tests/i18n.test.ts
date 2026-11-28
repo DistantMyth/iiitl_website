@@ -10,6 +10,8 @@ import {
   getLocalizedRole,
   getLocalizedStage,
   getLocalizedLegacyPage,
+  getLocalizedLegacyTitle,
+  getLocalizedAuditEntry,
 } from "../lib/i18n";
 import {
   groups,
@@ -107,5 +109,44 @@ test("key institutional legacy pages have Hindi translations", () => {
     const localized = getLocalizedLegacyPage(page, "hi");
     assert.match(localized.title, /[\u0900-\u097F]/);
     assert.match(localized.text, /[\u0900-\u097F]/);
+  }
+});
+
+test("all legacy directory pages have readable EN titles and Devanagari HI titles", () => {
+  for (const page of legacy) {
+    const enPage = getLocalizedLegacyPage(page, "en");
+    assert.ok(
+      enPage.title.trim().length > 0,
+      `empty en title for ${page.slug}`,
+    );
+    assert.notEqual(enPage.title.trim(), ".", `dot title for ${page.slug}`);
+
+    const hiPage = getLocalizedLegacyPage(page, "hi");
+    assert.match(
+      hiPage.title,
+      /[\u0900-\u097F]/,
+      `missing Devanagari title in getLocalizedLegacyPage for ${page.slug}: ${hiPage.title}`,
+    );
+    const dirTitle = getLocalizedLegacyTitle(page.slug, page.title, "hi");
+    assert.match(
+      dirTitle,
+      /[\u0900-\u097F]/,
+      `missing Devanagari title in getLocalizedLegacyTitle for ${page.slug}: ${dirTitle}`,
+    );
+  }
+});
+
+test("audit trail entries localize cleanly in Hindi and stay verbatim in English", () => {
+  const samples = [
+    "10:00:00 · Marks workbook imported",
+    "10:01:00 · Accounts reconciled Hostel rent",
+    "10:02:00 · Super Admin approved Central Library",
+    "10:03:00 · Demo request created",
+  ];
+  for (const line of samples) {
+    assert.equal(getLocalizedAuditEntry(line, "en"), line);
+    const hiLine = getLocalizedAuditEntry(line, "hi");
+    assert.match(hiLine, /[\u0900-\u097F]/);
+    assert.ok(hiLine.startsWith(line.slice(0, 8)));
   }
 });

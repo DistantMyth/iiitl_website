@@ -3161,6 +3161,7 @@ details p {
 @media print {
   .site-header,
   .utility,
+  .lang-switch,
   footer,
   .portal-sidebar,
   .portal-header,
@@ -4143,7 +4144,8 @@ details p {
   width: 100%;
   max-width: 520px;
 }
-.director-message-content h2 {
+.director-message-content h2,
+.high-contrast .director-message-content h2 {
   color: #ffffff;
   font-size: clamp(25px, 2vw, 29px);
   font-weight: 700;
@@ -4175,6 +4177,14 @@ details p {
 }
 .director-read-more:hover {
   background-color: #339956;
+  color: #ffffff;
+}
+.director-read-more:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 3px;
+}
+.high-contrast .director-read-more {
+  background-color: #268547;
   color: #ffffff;
 }
 .director-message-right {

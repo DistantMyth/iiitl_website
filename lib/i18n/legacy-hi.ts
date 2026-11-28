@@ -3,6 +3,30 @@ export type LegacyHiEntry = {
   text?: string;
 };
 
+const EMPTY_TITLE_MAP: Record<string, string> = {
+  "nopaperworks-brochure-widgets": "Admission Brochure Widgets",
+  "apply-for-mba-and-pg-diploma": "Apply for MBA & PG Diploma",
+  home: "Institute Home",
+};
+
+/**
+ * Returns a clean English fallback title when legacy metadata has empty or "." placeholders.
+ */
+export function normalizeLegacyTitleEn(slug: string, rawTitle: string): string {
+  const trimmed = rawTitle.trim();
+  if (trimmed && trimmed !== ".") return trimmed;
+  if (EMPTY_TITLE_MAP[slug]) return EMPTY_TITLE_MAP[slug];
+  let decoded = slug;
+  try {
+    decoded = decodeURIComponent(slug);
+  } catch {}
+  return decoded
+    .split(/[-_]+/)
+    .filter(Boolean)
+    .map((w) => w[0].toUpperCase() + w.slice(1))
+    .join(" ");
+}
+
 export const LEGACY_HI: Record<string, LegacyHiEntry> = {
   directorate: {
     title: "निदेशक डेस्क",
@@ -285,6 +309,119 @@ IIIT-L आपके क्षेत्र में वायु प्रदू
   "admission-in-m-tech-through-ccmt": {
     title: "CCMT के माध्यम से एम.टेक. प्रवेश",
   },
+  "contract-vacancy": { title: "संविदा रिक्ति" },
+  "nsp-portal-for-ay2025-26": {
+    title: "शैक्षणिक वर्ष 2025-26 हेतु राष्ट्रीय छात्रवृत्ति पोर्टल (NSP)",
+  },
+  "create-test": { title: "क्रिएट परीक्षण पृष्ठ (CREATE)" },
+  "%e0%a4%b0%e0%a4%be%e0%a4%9c%e0%a4%ad%e0%a4%be%e0%a4%b7%e0%a4%be": {
+    title: "राजभाषा",
+  },
+  "foundation-for-excellence-ffe": {
+    title: "फाउंडेशन फॉर एक्सीलेंस छात्रवृत्ति (FFE)",
+  },
+  "tce_sc_top-class-education-scheme-for-sc-students": {
+    title: "अनुसूचित जाति के विद्यार्थियों हेतु उच्च श्रेणी शिक्षा योजना",
+  },
+  "pm-yasasvi-central-sector-scheme-of-top-class-education-in-college-for-obc-ebc-and-dnt-students":
+    {
+      title:
+        "ओबीसी, ईबीसी और डीएनटी विद्यार्थियों हेतु पीएम यशस्वी केंद्रीय क्षेत्र उच्च श्रेणी कॉलेज शिक्षा योजना",
+    },
+  "central-sector-scheme-of-scholarships-for-college-and-university-students": {
+    title:
+      "कॉलेज एवं विश्वविद्यालय के विद्यार्थियों हेतु केंद्रीय क्षेत्र छात्रवृत्ति योजना",
+  },
+  "national-fellowship-and-scholarship-for-higher-education-of-st-students": {
+    title:
+      "अनुसूचित जनजाति के विद्यार्थियों की उच्च शिक्षा हेतु राष्ट्रीय फेलोशिप एवं छात्रवृत्ति",
+  },
+  "post-matric-scholarships-scheme-for-minorities": {
+    title: "अल्पसंख्यक विद्यार्थियों हेतु पोस्ट-मैट्रिक छात्रवृत्ति योजना",
+  },
+  "national-scholarship-for-post-graduate-studies": {
+    title: "स्नातकोत्तर अध्ययन हेतु राष्ट्रीय छात्रवृत्ति",
+  },
+  "scholarships-for-top-class-education-for-students-with-disabilities-post-matric-scholarship-for-students-with-disabilities":
+    {
+      title:
+        "दिव्यांग विद्यार्थियों हेतु उच्च श्रेणी शिक्षा एवं पोस्ट-मैट्रिक छात्रवृत्ति योजना",
+    },
+  "mukhyamantri-medhavi-vidhyarthi-yojana-mmvy-for-mp-residents": {
+    title:
+      "मध्य प्रदेश निवासियों हेतु मुख्यमंत्री मेधावी विद्यार्थी योजना (MMVY)",
+  },
+  "up-post-matric-scholarship": {
+    title: "उत्तर प्रदेश दशमोत्तर (पोस्ट-मैट्रिक) छात्रवृत्ति",
+  },
+  download_rti: { title: "सूचना का अधिकार डाउनलोड (RTI)" },
+  "junior-research-assistant": { title: "कनिष्ठ अनुसंधान सहायक (JRA)" },
+  "rajbhasha%e0%a4%b0%e0%a4%be%e0%a4%9c%e0%a4%ad%e0%a4%be%e0%a4%b7%e0%a4%be": {
+    title: "राजभाषा",
+  },
+  "project-vacancyjrf": { title: "परियोजना रिक्ति (JRF)" },
+  "project-vacancy-jrf": { title: "परियोजना रिक्ति (JRF)" },
+  "officer-orders": { title: "कार्यालय आदेश" },
+  "research-assistant": { title: "अनुसंधान सहायक" },
+  "time-table-for-july-dec-2022": {
+    title: "समय-सारणी (जुलाई–दिसंबर 2022)",
+  },
+  "time-table-batch-12-3": { title: "समय-सारणी — बैच 1, 2 एवं 3" },
+  "room-allotment-b-tech-it-plus2020-m-tech-2021": {
+    title: "कक्ष आवंटन — बी.टेक आईटी (2020) एवं एम.टेक (2021)",
+  },
+  "faculty-iiitl": { title: "संकाय सदस्य — आईआईआईटी लखनऊ" },
+  "boys-hostel-allotment-list": { title: "बालक छात्रावास आवंटन सूची" },
+  "time-table-b-tech-m-tech": { title: "समय-सारणी (बी.टेक एवं एम.टेक)" },
+  "crypto-news": { title: "क्रिप्टोग्राफी समाचार एवं गतिविधि" },
+  test: { title: "परीक्षण पृष्ठ" },
+  "brief-recruitment-notice-2": { title: "संक्षिप्त भर्ती सूचना" },
+  "brief-recruitment-notice": { title: "संक्षिप्त भर्ती सूचना" },
+  "discrete-mathematics": { title: "विविक्त गणित (Discrete Mathematics)" },
+  "m-tech-fee-structure": { title: "एम.टेक शुल्क संरचना" },
+  enspire: { title: "एनस्पायर (Enspire) — उद्यमिता महोत्सव" },
+  cryptography: { title: "क्रिप्टोग्राफी (गूढ़लेखन)" },
+  "time-table1": { title: "समय-सारणी" },
+  "project-recruitment": { title: "परियोजना भर्ती" },
+  "nopaperworks-brochure-widgets": { title: "प्रवेश विवरणिका विजेट" },
+  "apply-for-mba-and-pg-diploma": {
+    title: "एमबीए एवं पीजी डिप्लोमा हेतु आवेदन",
+  },
+  "contact-us": { title: "संपर्क करें" },
+  "pg-diploma-in-software-development": {
+    title: "सॉफ्टवेयर विकास में स्नातकोत्तर डिप्लोमा",
+  },
+  pgdiot: { title: "इंटरनेट ऑफ थिंग्स (IoT) में स्नातकोत्तर डिप्लोमा" },
+  "pgdai-ml": {
+    title: "कृत्रिम बुद्धिमत्ता एवं मशीन लर्निंग में स्नातकोत्तर डिप्लोमा",
+  },
+  pgddm: { title: "डिजिटल मार्केटिंग में स्नातकोत्तर डिप्लोमा" },
+  "pg-diploma": { title: "स्नातकोत्तर डिप्लोमा कार्यक्रम" },
+  "mbadigital-marketing": { title: "एमबीए (डिजिटल व्यवसाय)" },
+  "research-scholars": { title: "शोधार्थी" },
+  people: { title: "संस्थान समुदाय" },
+  "information-under-rti": {
+    title: "सूचना का अधिकार (RTI) के अंतर्गत जानकारी",
+  },
+  "transparency-audit-report": { title: "पारदर्शिता लेखापरीक्षा रिपोर्ट" },
+  "professional-consultant-recruitment": {
+    title: "पेशेवर परामर्शदाता एवं परियोजना भर्ती",
+  },
+  "test-page": { title: "परीक्षण पृष्ठ" },
+  "visiting-and-guest-faculty-recruitment": {
+    title: "अतिथि एवं विजिटिंग संकाय भर्ती",
+  },
+  "course-structure-for-b-tech-in-information-technology": {
+    title: "बी.टेक (सूचना प्रौद्योगिकी) पाठ्यक्रम संरचना",
+  },
+  phd: {
+    title: "पीएच.डी. अनंतिम रूप से चयनित अभ्यर्थियों की सूची (जनवरी 2020)",
+  },
+  "event-calendar": { title: "कार्यक्रम कैलेंडर" },
+  home: { title: "संस्थान मुख्य पृष्ठ" },
+  shop: { title: "संस्थान पटल" },
+  "coming-soon": { title: "शीघ्र आ रहा है" },
+  maintenance: { title: "रखरखाव सूचना" },
 };
 
 export function localizeResearchScholarsHi(text: string): string {
@@ -298,9 +435,67 @@ export function localizeResearchScholarsHi(text: string): string {
     .replace(/^More Detail$/gm, "अधिक विवरण");
 }
 
+const LEGACY_LINK_EXACT_HI: Record<string, string> = {
+  "Eligibility Criteria": "पात्रता मानदंड",
+  Eligibility: "पात्रता",
+  Brochure: "विवरणिका",
+  Scheme: "योजना",
+  "Scheme Details": "योजना विवरण",
+  "Scheme details": "योजना विवरण",
+  "Scheme Slot": "योजना स्लॉट",
+  Guidelines: "दिशानिर्देश",
+  "DEPD Guidelines": "DEPD दिशानिर्देश",
+  "DEPD FAQ": "DEPD सामान्य प्रश्न",
+  "Demo for NSP Portal": "NSP पोर्टल डेमो",
+  Undertaking: "वचनपत्र",
+  "Undertaking for Fresh Students": "नए विद्यार्थियों हेतु वचनपत्र",
+  "Undertaking for Renewal Students": "नवीनीकरण विद्यार्थियों हेतु वचनपत्र",
+  "List of Supporting documents": "सहायक दस्तावेज़ों की सूची",
+  "Tentative list of documents": "दस्तावेज़ों की संभावित सूची",
+  "Admission withdrawal and refund policy":
+    "प्रवेश वापसी एवं शुल्क प्रतिपूर्ति नीति",
+  "Admission withdrawal an refund policy":
+    "प्रवेश वापसी एवं शुल्क प्रतिपूर्ति नीति",
+  "Information for fresher": "नवागंतुक विद्यार्थियों हेतु जानकारी",
+  "Read More": "और पढ़ें",
+  "Click Here": "यहाँ क्लिक करें",
+  "Click here": "यहाँ क्लिक करें",
+  Download: "डाउनलोड करें",
+  "Application Form": "आवेदन प्रपत्र",
+};
+
+/**
+ * Localizes institutional resource link labels while leaving URLs and already-Devanagari strings intact.
+ */
+export function localizeLegacyLinkLabelHi(label: string): string {
+  const trimmed = label.trim();
+  if (
+    !trimmed ||
+    /^https?:\/\//i.test(trimmed) ||
+    /[\u0900-\u097F]/.test(trimmed)
+  ) {
+    return label;
+  }
+  if (LEGACY_LINK_EXACT_HI[trimmed]) {
+    return LEGACY_LINK_EXACT_HI[trimmed];
+  }
+  return trimmed
+    .replace(/^Parliament question-(\d+)$/i, "संसदीय प्रश्न-$1")
+    .replace(/^Fee Structure\s*(.*)$/i, (_, rest) =>
+      rest ? `शुल्क संरचना ${rest}` : "शुल्क संरचना",
+    )
+    .replace(/^Course Structure\s*(.*)$/i, (_, rest) =>
+      rest ? `पाठ्यक्रम संरचना ${rest}` : "पाठ्यक्रम संरचना",
+    )
+    .replace(/^Information Brochure\s*(.*)$/i, (_, rest) =>
+      rest ? `सूचना विवरणिका ${rest}` : "सूचना विवरणिका",
+    )
+    .replace(/^Brochure of\s*(.*)$/i, "विवरणिका — $1");
+}
+
 export function localizeLegacyTitleHi(slug: string, title: string): string {
   if (slug === "research-scholars") return "शोधार्थी";
-  return LEGACY_HI[slug]?.title || title;
+  return LEGACY_HI[slug]?.title || normalizeLegacyTitleEn(slug, title);
 }
 
 export function localizeLegacyTextHi(slug: string, text: string): string {
@@ -308,4 +503,3 @@ export function localizeLegacyTextHi(slug: string, text: string): string {
   if (slug === "research-scholars") return localizeResearchScholarsHi(text);
   return LEGACY_HI[slug]?.text || text;
 }
-

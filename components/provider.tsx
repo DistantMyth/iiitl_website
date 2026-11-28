@@ -15,6 +15,31 @@ import {
   translate,
 } from "@/lib/i18n";
 
+/**
+ * Keeps `document.title` synchronized with the active route's localized title,
+ * re-applying it if Next.js head reconciliation overwrites it on navigation or history back.
+ */
+export function useDocumentTitle(title: string) {
+  useEffect(() => {
+    if (!title) return;
+    const sync = () => {
+      if (document.title !== title) {
+        document.title = title;
+      }
+    };
+    sync();
+    const head = document.head;
+    if (!head || typeof MutationObserver === "undefined") return;
+    const observer = new MutationObserver(sync);
+    observer.observe(head, {
+      childList: true,
+      subtree: true,
+      characterData: true,
+    });
+    return () => observer.disconnect();
+  }, [title]);
+}
+
 const Context = createContext<{
   data: DemoState;
   update: (fn: (d: DemoState) => DemoState, action?: string) => void;
@@ -65,9 +90,6 @@ export function SiteProvider({ children }: { children: React.ReactNode }) {
     try {
       localStorage.setItem(LANG_STORAGE_KEY, lang);
     } catch {}
-    if (window.location.pathname === "/") {
-      document.title = translate(lang, "meta.homeTitle");
-    }
   }, [lang, ready]);
 
   useEffect(() => {

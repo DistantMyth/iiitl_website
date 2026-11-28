@@ -615,3 +615,66 @@ export function localizeNewsTitleHi(slug: string, title: string): string {
   }
   return out;
 }
+
+const AUDIT_ACTIONS_HI: Record<string, string> = {
+  "Marks workbook imported": "अंक कार्यपुस्तिका आयात की गई",
+  "Faculty submitted CS301 for moderation":
+    "संकाय ने CS301 के अंक मॉडरेशन हेतु जमा किए",
+  "Exam Cell returned marks for correction":
+    "परीक्षा प्रकोष्ठ ने संशोधन हेतु अंक वापस किए",
+  "Exam Cell approved grades": "परीक्षा प्रकोष्ठ ने ग्रेड अनुमोदित किए",
+  "Results published locally; email dispatch simulated":
+    "परिणाम स्थानीय रूप से प्रकाशित; ईमेल प्रेषण अनुकरणित",
+  "Bank workbook reconciled": "बैंक कार्यपुस्तिका का मिलान पूर्ण हुआ",
+  "Student initiated no-dues request": "छात्र ने नो-ड्यूज़ अनुरोध प्रारंभ किया",
+  "Clearance clarification requested": "क्लियरेंस हेतु स्पष्टीकरण मांगा गया",
+  "Student service request created": "छात्र सेवा अनुरोध बनाया गया",
+  "Homepage content updated": "मुख्य पृष्ठ सामग्री अद्यतन की गई",
+  "Notice published locally": "सूचना स्थानीय रूप से प्रकाशित की गई",
+  "Tender status changed": "निविदा की स्थिति बदली गई",
+  "Demo tender created": "डेमो निविदा बनाई गई",
+  "Permission preview changed": "अनुमति पूर्वावलोकन बदला गया",
+  "Demo user role changed": "डेमो उपयोगकर्ता भूमिका बदली गई",
+  "Demo user status changed": "डेमो उपयोगकर्ता स्थिति बदली गई",
+  "Demo user created": "डेमो उपयोगकर्ता जोड़ा गया",
+  "Syllabus edited": "पाठ्यक्रम विवरण संपादित किया गया",
+  "Media image added": "मीडिया चित्र जोड़ा गया",
+  "Brochure replacement selected": "विवरणिका प्रतिस्थापन चयनित किया गया",
+  "Demo request created": "डेमो अनुरोध बनाया गया",
+};
+
+/**
+ * Localizes stored demo audit trail strings into Hindi while preserving timestamps and identifiers.
+ */
+export function getLocalizedAuditEntry(
+  entry: string,
+  lang: "en" | "hi",
+): string {
+  if (lang === "en") return entry;
+  const sep = entry.includes(" · ")
+    ? " · "
+    : entry.includes(" — ")
+      ? " — "
+      : "";
+  const idx = sep ? entry.indexOf(sep) : -1;
+  const prefix = idx >= 0 ? entry.slice(0, idx + sep.length) : "";
+  const action = idx >= 0 ? entry.slice(idx + sep.length) : entry;
+
+  if (AUDIT_ACTIONS_HI[action]) {
+    return `${prefix}${AUDIT_ACTIONS_HI[action]}`;
+  }
+
+  const feeMatch = action.match(/^Accounts reconciled (.+)$/);
+  if (feeMatch) {
+    return `${prefix}लेखा अनुभाग ने ${FEE_CATEGORIES_HI[feeMatch[1]] || feeMatch[1]} का मिलान किया`;
+  }
+
+  const stageMatch = action.match(/^(.+) approved (.+)$/);
+  if (stageMatch) {
+    const roleLabel = ROLES_HI[stageMatch[1]] || stageMatch[1];
+    const stageLabel = STAGES_HI[stageMatch[2]] || stageMatch[2];
+    return `${prefix}${roleLabel} ने ${stageLabel} स्वीकृत किया`;
+  }
+
+  return entry;
+}

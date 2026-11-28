@@ -27,8 +27,14 @@ import {
   localizeFacultyDescriptionHi,
   localizeFacultyQualificationHi,
   localizeNewsTitleHi,
+  getLocalizedAuditEntry,
 } from "./data-hi";
-import { localizeLegacyTextHi, localizeLegacyTitleHi } from "./legacy-hi";
+import {
+  localizeLegacyTextHi,
+  localizeLegacyTitleHi,
+  localizeLegacyLinkLabelHi,
+  normalizeLegacyTitleEn,
+} from "./legacy-hi";
 
 export type Locale = "en" | "hi";
 export const DEFAULT_LOCALE: Locale = "en";
@@ -230,14 +236,44 @@ export function getLocalizedNews<
 }
 
 export function getLocalizedLegacyPage<
-  T extends { slug: string; title: string; text: string },
+  T extends {
+    slug: string;
+    title: string;
+    text: string;
+    links?: { label: string; url: string }[];
+  },
 >(page: T, lang: Locale): T {
-  if (lang === "en") return page;
+  if (lang === "en") {
+    return {
+      ...page,
+      title: normalizeLegacyTitleEn(page.slug, page.title),
+    };
+  }
   return {
     ...page,
     title: localizeLegacyTitleHi(page.slug, page.title),
     text: localizeLegacyTextHi(page.slug, page.text),
+    links: page.links?.map((l) => ({
+      ...l,
+      label: localizeLegacyLinkLabelHi(l.label),
+    })),
   };
 }
 
-export { committees, roles, stages };
+export function getLocalizedLegacyTitle(
+  slug: string,
+  title: string,
+  lang: Locale,
+): string {
+  return lang === "hi"
+    ? localizeLegacyTitleHi(slug, title)
+    : normalizeLegacyTitleEn(slug, title);
+}
+
+export {
+  committees,
+  roles,
+  stages,
+  getLocalizedAuditEntry,
+  normalizeLegacyTitleEn,
+};

@@ -843,6 +843,7 @@
     "requests": {
       "heading": "How can we help?",
       "typeLabel": "Request type",
+      "enquiryType": "Enquiry",
       "types": [
         "Bonafide certificate",
         "Transcript",
@@ -950,4 +951,3 @@
     }
   }
 }
-

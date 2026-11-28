@@ -12,7 +12,7 @@ import * as React from "react";
 /** "1.2", "3." — a numbered clause of the Act, so a heading. */
 const CLAUSE = /^(\d+(?:\.\d+)*)\.?\s+(.{3,120})$/;
 /** "1 About RTI Act 2005" — a bare number followed by a short title. */
-const BARE_SECTION = /^(\d{1,2})\s+([A-Z][^.]{3,80})$/;
+const BARE_SECTION = /^(\d{1,2})\s+([A-Z\u0900-\u097F][^.।]{2,80})$/;
 /** "RTI manual (2024-25) as on 31 July 2025" — a document heading. */
 const DOC_HEADING = /^(.{4,90}?)\s+(\(\d{4}[-–]\d{2,4}\).{0,40}|as on .+)$/i;
 

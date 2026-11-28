@@ -1,9 +1,10 @@
 "use client";
 import Link from "next/link";
-import { useI18n } from "@/components/provider";
+import { useDocumentTitle, useI18n } from "@/components/provider";
 
 export default function NotFound() {
   const { t } = useI18n();
+  useDocumentTitle(`404 · ${t("common.instituteShort")}`);
   return (
     <main className="not-found">
       <span className="eyebrow">{t("notFound.eyebrow")}</span>

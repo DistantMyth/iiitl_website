@@ -18,7 +18,7 @@ import {
   slugify,
 } from "@/lib/catalog";
 import { download } from "@/lib/demo";
-import { useDemo, useI18n } from "./provider";
+import { useDemo, useDocumentTitle, useI18n } from "./provider";
 import { Modal, Login } from "./shell";
 import { MarqueeRows } from "./marquee-rows";
 import { GalleryCarousel } from "./gallery-carousel";
@@ -34,6 +34,7 @@ import {
   getLocalizedCommittee,
   getLocalizedCourse,
   getLocalizedLegacyPage,
+  getLocalizedLegacyTitle,
   getLocalizedNews,
   getLocalizedProgram,
   getLocalizedStatus,
@@ -62,6 +63,9 @@ export function PageHero({
   const { t } = useI18n();
   const resolvedKicker = kicker || t("header.exploreKicker");
   const cleanKicker = resolvedKicker.replace(/^EXPLORE\s+/i, "");
+
+  useDocumentTitle(title ? `${title} | ${t("common.instituteShort")}` : "");
+
   return (
     <section className="page-hero">
       <div className="breadcrumb">
@@ -228,10 +232,18 @@ export function Curriculum() {
   const [q, setQ] = useState("");
   const [kind, setKind] = useState("All");
   const [selectedCode, setSelectedCode] = useState<string | null>(null);
+  const { data } = useDemo();
   const { lang, t } = useI18n();
 
   const rawSelected = courses.find((c) => c.code === selectedCode) || null;
   const selected = rawSelected ? getLocalizedCourse(rawSelected, lang) : null;
+  const syllabusText =
+    selected &&
+    selected.code === "CS301" &&
+    data.syllabus &&
+    data.syllabus !== courses[0].description
+      ? data.syllabus
+      : selected?.description || "";
   const currentProgram = programs.find((p) => p.code === program)!;
   const localizedCurrentProgram = getLocalizedProgram(currentProgram, lang);
   const qLower = q.toLowerCase();
@@ -373,7 +385,7 @@ export function Curriculum() {
                 })}
               </span>
               <h3>{t("curriculum.whatYouLearn")}</h3>
-              <p>{selected.description}</p>
+              <p>{syllabusText}</p>
               <h3>{t("curriculum.prerequisites")}</h3>
               <p>{selected.prerequisite}</p>
               <h3>{t("curriculum.assessmentHeading")}</h3>
@@ -383,7 +395,7 @@ export function Curriculum() {
                 onClick={() =>
                   download(
                     `${selected.code}-syllabus.txt`,
-                    `${selected.name}\n${t("curriculum.syllabusFileHeader")}\n${selected.description}\n${t("curriculum.syllabusFilePrereq")}: ${selected.prerequisite}`,
+                    `${selected.name}\n${t("curriculum.syllabusFileHeader")}\n${syllabusText}\n${t("curriculum.syllabusFilePrereq")}: ${selected.prerequisite}`,
                   )
                 }
               >
@@ -714,11 +726,11 @@ export function ContactForm({ grievance = false }: { grievance?: boolean }) {
   const { update, toast } = useDemo();
   const { lang, t } = useI18n();
   const [done, setDone] = useState("");
-  const topics =
-    (lookupRaw(
-      lang,
-      grievance ? "contact.grievanceTopics" : "contact.enquiryTopics",
-    ) as string[]) || [];
+  const topicsPath = grievance
+    ? "contact.grievanceTopics"
+    : "contact.enquiryTopics";
+  const topics = (lookupRaw(lang, topicsPath) as string[]) || [];
+  const topicsEn = (lookupRaw("en", topicsPath) as string[]) || topics;
 
   return (
     <form
@@ -766,9 +778,14 @@ export function ContactForm({ grievance = false }: { grievance?: boolean }) {
       <label>
         {t("contact.regarding")}
         <select name="topic">
-          {topics.map((topic) => (
-            <option key={topic}>{topic}</option>
-          ))}
+          {topics.map((topic, idx) => {
+            const val = topicsEn[idx] || topic;
+            return (
+              <option key={val} value={val}>
+                {topic}
+              </option>
+            );
+          })}
         </select>
       </label>
       <label>
@@ -1395,13 +1412,7 @@ export function Directory({
           {pages
             .map((p) => ({
               ...p,
-              localizedTitle:
-                lang === "hi"
-                  ? getLocalizedLegacyPage(
-                      { slug: p.slug, title: p.title, text: "" },
-                      lang,
-                    ).title
-                  : p.title,
+              localizedTitle: getLocalizedLegacyTitle(p.slug, p.title, lang),
             }))
             .filter(
               (p) =>

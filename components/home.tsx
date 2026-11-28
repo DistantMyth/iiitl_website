@@ -19,7 +19,7 @@ import { Logo } from "./logo";
 import { LandingBody } from "./public-pages";
 import { CampusScene } from "./campus-scene";
 import { ImageStreamHero } from "./image-stream-hero";
-import { useDemo, useI18n } from "./provider";
+import { useDemo, useDocumentTitle, useI18n } from "./provider";
 
 // Backdrop only, so a small, varied set is enough for the corridor to read.
 const STREAM_IMAGES = [
@@ -41,6 +41,7 @@ export function Home({
   const { data } = useDemo();
   const { lang, t } = useI18n();
   const [tab, setTab] = useState("Undergraduate");
+  useDocumentTitle(t("meta.homeTitle"));
 
   const isDefaultHero = data.hero === initialState.hero;
   const heroTitle =
