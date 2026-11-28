@@ -6,13 +6,9 @@ import {
   ArrowRight,
   BookOpen,
   LayoutDashboard,
-  GraduationCap,
-  Wallet,
   ClipboardCheck,
   FileText,
-  Settings,
   Users,
-  LogOut,
   Download,
   Upload,
   Check,
@@ -21,31 +17,22 @@ import {
   RotateCcw,
   Building2,
   Shield,
-  Image as ImageIcon,
+  LogOut,
 } from "lucide-react";
-import { useDemo } from "./provider";
-import { Modal, Login } from "./shell";
-import { roles, Role, courses, stages, programs } from "@/lib/catalog";
+import { useDemo, useI18n } from "./provider";
+import { LanguageSwitcher, Login, Modal } from "./shell";
+import { roles, Role, courses } from "@/lib/catalog";
 import { download, gradePoint, gpa, validMarks, DemoState } from "@/lib/demo";
-const moduleNames: Record<string, string> = {
-  overview: "Overview",
-  results: "My results",
-  fees: "Fees & ledger",
-  "no-dues": "No-dues clearance",
-  hostel: "Hostel & mess",
-  requests: "Service requests",
-  grades: "Marks & grading",
-  moderation: "Result moderation",
-  accounts: "Student ledgers",
-  clearance: "Clearance approvals",
-  content: "Website content",
-  tenders: "Tender management",
-  users: "People & access",
-  roles: "Roles & permissions",
-  audit: "Audit activity",
-  curriculum: "Curriculum",
-  media: "Media & brochures",
-};
+import {
+  getLocalizedCourse,
+  getLocalizedFeeName,
+  getLocalizedRole,
+  getLocalizedStage,
+  getLocalizedStatus,
+  getLocalizedTender,
+  lookupRaw,
+} from "@/lib/i18n";
+
 const roleModules: Record<Role, string[]> = {
   Student: ["overview", "results", "fees", "no-dues", "hostel", "requests"],
   Faculty: ["overview", "grades", "curriculum", "clearance"],
@@ -76,6 +63,7 @@ const roleModules: Record<Role, string[]> = {
     "audit",
   ],
 };
+
 export function Portal({
   roleSlug,
   module = "overview",
@@ -87,18 +75,24 @@ export function Portal({
     roles.find((r) => r.toLowerCase().replaceAll(" ", "-") === roleSlug) ||
     "Student";
   const { data, reset } = useDemo();
+  const { lang, t } = useI18n();
   const allowed = roleModules[role].includes(module);
+  const localizedRole = getLocalizedRole(role, lang);
+  const moduleLabel = (m: string) =>
+    t(`portal.modules.${m}`) || t("portal.headerModuleFallback");
+
   return (
     <div className="portal">
       <aside className="portal-sidebar">
         <Link href="/" className="portal-brand">
           <img src="/assets/logos/iiitl_crest_logo.png" alt="" />
           <div>
-            IIIT Lucknow<small>CAMPUS PORTAL</small>
+            {t("common.instituteShort")}
+            <small>{t("portal.campusPortal")}</small>
           </div>
         </Link>
-        <span className="sidebar-caption">YOUR WORKSPACE</span>
-        <nav aria-label="Portal navigation">
+        <span className="sidebar-caption">{t("portal.yourWorkspace")}</span>
+        <nav aria-label={t("portal.navAria")}>
           {roleModules[role].map((m, i) => (
             <Link
               href={`/dashboard/${roleSlug}${m === "overview" ? "" : "/" + m}`}
@@ -113,7 +107,7 @@ export function Portal({
                   <FileText key="d" size={18} />,
                 ][i % 4]
               }
-              {moduleNames[m]}
+              {moduleLabel(m)}
             </Link>
           ))}
         </nav>
@@ -121,64 +115,63 @@ export function Portal({
           <Login
             trigger={
               <button>
-                <Users size={17} /> Switch role
+                <Users size={17} /> {t("portal.switchRole")}
               </button>
             }
           />
           <Modal
-            title="Reset the demonstration?"
+            title={t("portal.resetModalTitle")}
             trigger={
               <button>
-                <RotateCcw size={17} /> Reset demo data
+                <RotateCcw size={17} /> {t("portal.resetMenuBtn")}
               </button>
             }
           >
-            <p>
-              This clears local edits, results, fee changes, and requests for
-              every demo role in this browser.
-            </p>
+            <p>{t("portal.resetBody")}</p>
             <button className="btn" onClick={reset}>
-              Reset demo
+              {t("portal.resetConfirm")}
             </button>
           </Modal>
           <Link href="/">
-            <LogOut size={17} /> Back to website
+            <LogOut size={17} /> {t("portal.backToWebsite")}
           </Link>
         </div>
       </aside>
       <div className="portal-body">
         <header className="portal-header">
           <span>
-            Campus portal{" "}
-            <span className="muted">/ {moduleNames[module] || "Module"}</span>
+            {t("portal.headerPortal")}{" "}
+            <span className="muted">/ {moduleLabel(module)}</span>
           </span>
           <div>
-            <span className="badge green">DEMO WORKSPACE</span>
+            <LanguageSwitcher className="portal-lang-switch" />
+            <span className="badge green">{t("portal.demoBadge")}</span>
             <div className="avatar">{role[0]}</div>
-            <strong>{role}</strong>
+            <strong>{localizedRole}</strong>
           </div>
         </header>
         <main id="main" className="portal-main">
-          <div className="demo-note">
-            Demo mode · Sample records · Changes stay in this browser · No real
-            authentication, payment, or email delivery.
-          </div>
+          <div className="demo-note">{t("portal.demoNote")}</div>
           {allowed ? (
             <>
               <div className="portal-title">
                 <div>
                   <span className="eyebrow">
                     {role === "Student"
-                      ? "BCSAI2023001 · ACADEMIC YEAR 2026–27"
-                      : `${role.toUpperCase()} WORKSPACE`}
+                      ? t("portal.studentEyebrow")
+                      : t("portal.roleWorkspace", {
+                          role: localizedRole.toUpperCase(),
+                        })}
                   </span>
                   <h1>
                     {module === "overview"
-                      ? `Welcome ${role === "Student" ? "back, Aarav." : "to your workspace."}`
-                      : moduleNames[module]}
+                      ? role === "Student"
+                        ? t("portal.welcomeStudent")
+                        : t("portal.welcomeStaff")
+                      : moduleLabel(module)}
                   </h1>
                 </div>
-                <span className="muted">IIIT Lucknow</span>
+                <span className="muted">{t("common.instituteShort")}</span>
               </div>
               {module === "overview" ? (
                 <Overview role={role} roleSlug={roleSlug} />
@@ -213,7 +206,7 @@ export function Portal({
                 <MediaManager />
               ) : (
                 <div className="panel">
-                  <h3>Local activity log</h3>
+                  <h3>{t("portal.audit.heading")}</h3>
                   {data.audit.length ? (
                     data.audit.map((a, i) => (
                       <p className="audit-line" key={i}>
@@ -221,9 +214,7 @@ export function Portal({
                       </p>
                     ))
                   ) : (
-                    <p>
-                      No activity yet. Changes to the demo will appear here.
-                    </p>
+                    <p>{t("portal.audit.empty")}</p>
                   )}
                 </div>
               )}
@@ -231,9 +222,9 @@ export function Portal({
           ) : (
             <div className="panel">
               <Shield />
-              <h2>This workspace doesn’t include that module.</h2>
+              <h2>{t("portal.unauthorizedTitle")}</h2>
               <Link className="btn" href={`/dashboard/${roleSlug}`}>
-                Return to overview
+                {t("portal.returnOverview")}
               </Link>
             </div>
           )}
@@ -242,51 +233,62 @@ export function Portal({
     </div>
   );
 }
+
 function Overview({ role, roleSlug }: { role: Role; roleSlug: string }) {
   const { data } = useDemo();
+  const { lang, t } = useI18n();
   const pending = data.fees
     .filter((f) => f.status !== "Paid")
     .reduce((s, f) => s + f.amount, 0);
+
   return (
     <>
       <div className="dashboard-stats">
         {(role === "Student"
           ? [
-              ["Current semester", "III", "B.Tech CSAI"],
               [
-                "Results",
+                t("portal.overview.currentSemester"),
+                t("portal.overview.semesterValue"),
+                t("portal.overview.programShort"),
+              ],
+              [
+                t("portal.overview.results"),
                 data.gradeStatus === "Published"
-                  ? "Published"
-                  : "Awaiting release",
-                "Examination cell",
+                  ? t("portal.overview.published")
+                  : t("portal.overview.awaitingRelease"),
+                t("portal.overview.examCell"),
               ],
               [
-                "Fees pending",
+                t("portal.overview.feesPending"),
                 `₹${pending.toLocaleString("en-IN")}`,
-                "Hostel & mess ledger",
+                t("portal.overview.hostelMessLedger"),
               ],
               [
-                "Clearance",
+                t("portal.overview.clearance"),
                 `${data.stages.filter((s) => s.status === "Approved").length} / 7`,
-                "Department approvals",
+                t("portal.overview.deptApprovals"),
               ],
             ]
           : [
-              ["Grade submission", data.gradeStatus, "CS301 · Batch 2023"],
               [
-                "Student records",
+                t("portal.overview.gradeSubmission"),
+                getLocalizedStatus(data.gradeStatus, lang),
+                t("portal.overview.batchLabel"),
+              ],
+              [
+                t("portal.overview.studentRecords"),
                 String(data.marks.length),
-                "Demonstration cohort",
+                t("portal.overview.demoCohort"),
               ],
               [
-                "Pending fees",
+                t("portal.overview.pendingFees"),
                 `₹${pending.toLocaleString("en-IN")}`,
-                "Sample student ledger",
+                t("portal.overview.sampleLedger"),
               ],
               [
-                "Open requests",
+                t("portal.overview.openRequests"),
                 String(data.requests.length),
-                "Campus services",
+                t("portal.overview.campusServices"),
               ],
             ]
         ).map(([n, v, d]) => (
@@ -300,7 +302,7 @@ function Overview({ role, roleSlug }: { role: Role; roleSlug: string }) {
       <div className="two-col">
         <section className="panel">
           <div className="section-heading">
-            <h2>Your next steps</h2>
+            <h2>{t("portal.overview.nextSteps")}</h2>
             <ArrowUpRight size={20} />
           </div>
           {roleModules[role]
@@ -312,43 +314,41 @@ function Overview({ role, roleSlug }: { role: Role; roleSlug: string }) {
                 key={m}
                 href={`/dashboard/${roleSlug}/${m}`}
               >
-                <span>{moduleNames[m]}</span>
+                <span>{t(`portal.modules.${m}`)}</span>
                 <ArrowRight size={18} />
               </Link>
             ))}
         </section>
         <section className="panel blue-panel">
-          <span className="eyebrow">A CONNECTED CAMPUS</span>
+          <span className="eyebrow">
+            {t("portal.overview.connectedEyebrow")}
+          </span>
           <h2>
-            One place.
+            {t("portal.overview.connectedLine1")}
             <br />
-            More possibilities.
+            {t("portal.overview.connectedLine2")}
           </h2>
-          <p>
-            Explore your academic journey, keep track of campus services, and
-            stay connected to what’s happening.
-          </p>
+          <p>{t("portal.overview.connectedBody")}</p>
           <Link className="text-link" href="/academics/calendar">
-            Open academic calendar <ArrowUpRight size={18} />
+            {t("portal.overview.openCalendar")} <ArrowUpRight size={18} />
           </Link>
         </section>
       </div>
       <section className="panel">
-        <h3>Recent activity</h3>
+        <h3>{t("portal.overview.recentActivity")}</h3>
         {data.audit.slice(0, 5).map((a, i) => (
           <p className="audit-line" key={i}>
             {a}
           </p>
         ))}
         {!data.audit.length && (
-          <p className="muted">
-            Your demo activity will appear here as you explore the portal.
-          </p>
+          <p className="muted">{t("portal.overview.recentEmpty")}</p>
         )}
       </section>
     </>
   );
 }
+
 async function workbookDownload(kind: "marks" | "fees", data: DemoState) {
   const ExcelJS = await import("exceljs");
   const workbook = new ExcelJS.Workbook();
@@ -382,27 +382,27 @@ async function workbookDownload(kind: "marks" | "fees", data: DemoState) {
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+
 function Grades() {
   const { data, update, toast } = useDemo();
+  const { lang, t } = useI18n();
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const locked = ["Submitted", "Approved", "Published"].includes(
     data.gradeStatus,
   );
+
   async function importFile(file: File) {
     setError("");
     setBusy(true);
     try {
-      if (file.size > 2e6)
-        throw Error("Please select a workbook smaller than 2 MB.");
+      if (file.size > 2e6) throw Error(t("portal.grades.errSize"));
       const ExcelJS = await import("exceljs");
       const book = new ExcelJS.Workbook();
       await book.xlsx.load(await file.arrayBuffer());
       const sheet = book.worksheets[0];
       if (!sheet || sheet.rowCount !== 4)
-        throw Error(
-          "The workbook must contain one header and exactly three student rows.",
-        );
+        throw Error(t("portal.grades.errRowCount"));
       const rows = data.marks.map((r, i) => ({
         roll: String(sheet.getCell(i + 2, 1).value),
         name: String(sheet.getCell(i + 2, 2).value),
@@ -419,41 +419,41 @@ function Grades() {
             ? Number(sheet.getCell(i + 2, 5).value)
             : NaN,
       }));
-      if (!validMarks(rows))
-        throw Error(
-          "Check roll numbers and marks: quiz 0–20, midsem 0–30, endsem 0–50.",
-        );
+      if (!validMarks(rows)) throw Error(t("portal.grades.errMarks"));
       update(
         (d) => ({ ...d, marks: rows, gradeStatus: "Draft" }),
         "Marks workbook imported",
       );
-      toast("Workbook validated and imported. Review before submitting.");
+      toast(t("portal.grades.toastImported"));
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Unable to read the workbook.");
+      setError(
+        e instanceof Error ? e.message : t("portal.grades.errUnreadable"),
+      );
     } finally {
       setBusy(false);
     }
   }
+
   return (
     <>
       <div className="panel">
         <div className="filter-bar">
           <label>
-            Program
+            {t("portal.grades.program")}
             <select>
               <option>B.Tech CSAI</option>
             </select>
           </label>
           <label>
-            Batch
+            {t("portal.grades.batch")}
             <select>
               <option>2023</option>
             </select>
           </label>
           <label>
-            Assigned course
+            {t("portal.grades.assignedCourse")}
             <select>
-              <option>CS301 — Design & Analysis of Algorithms</option>
+              <option>{t("portal.grades.courseOption")}</option>
             </select>
           </label>
         </div>
@@ -462,15 +462,17 @@ function Grades() {
             className="btn secondary"
             onClick={() =>
               workbookDownload("marks", data).catch(() =>
-                setError("Could not generate workbook."),
+                setError(t("portal.grades.errGen")),
               )
             }
           >
-            <Download size={17} /> Download Excel template
+            <Download size={17} /> {t("portal.grades.downloadTemplate")}
           </button>
           <label className={`btn secondary ${locked ? "disabled" : ""}`}>
             <Upload size={17} />
-            {busy ? "Reading workbook…" : "Import completed Excel"}
+            {busy
+              ? t("portal.grades.readingWorkbook")
+              : t("portal.grades.importExcel")}
             <input
               className="sr-only"
               type="file"
@@ -482,7 +484,9 @@ function Grades() {
               }}
             />
           </label>
-          <span className="badge">{data.gradeStatus}</span>
+          <span className="badge">
+            {getLocalizedStatus(data.gradeStatus, lang)}
+          </span>
         </div>
         {error && (
           <p role="alert" className="error">
@@ -491,19 +495,19 @@ function Grades() {
         )}
         {data.moderationNote && (
           <div className="demo-note">
-            Exam Cell feedback: {data.moderationNote}
+            {t("portal.grades.feedbackPrefix")} {data.moderationNote}
           </div>
         )}
         <div className="table-wrap">
           <table>
             <thead>
               <tr>
-                <th>Student</th>
-                <th>Quiz /20</th>
-                <th>Midsem /30</th>
-                <th>Endsem /50</th>
-                <th>Total /100</th>
-                <th>GP</th>
+                <th>{t("portal.grades.colStudent")}</th>
+                <th>{t("portal.grades.colQuiz")}</th>
+                <th>{t("portal.grades.colMid")}</th>
+                <th>{t("portal.grades.colEnd")}</th>
+                <th>{t("portal.grades.colTotal")}</th>
+                <th>{t("portal.grades.colGp")}</th>
               </tr>
             </thead>
             <tbody>
@@ -550,10 +554,7 @@ function Grades() {
           </table>
         </div>
         <div className="panel-footer">
-          <p className="muted">
-            Illustrative absolute grading. This demo course has no lab
-            component.
-          </p>
+          <p className="muted">{t("portal.grades.gradingNote")}</p>
           <button
             className="btn"
             disabled={locked || !validMarks(data.marks)}
@@ -562,36 +563,40 @@ function Grades() {
                 (d) => ({ ...d, gradeStatus: "Submitted", moderationNote: "" }),
                 "Faculty submitted CS301 for moderation",
               );
-              toast("Submitted to Exam Cell. Switch roles to review.");
+              toast(t("portal.grades.toastSubmitted"));
             }}
           >
-            Submit for moderation <ArrowRight size={17} />
+            {t("portal.grades.submitBtn")} <ArrowRight size={17} />
           </button>
         </div>
       </div>
     </>
   );
 }
+
 function Moderation() {
   const { data, update, toast } = useDemo();
+  const { lang, t } = useI18n();
   const [note, setNote] = useState("");
   return (
     <div className="panel">
       <div className="section-heading">
         <div>
-          <span className="eyebrow">CS301 · B.TECH CSAI · BATCH 2023</span>
-          <h2>Review the course submission.</h2>
+          <span className="eyebrow">{t("portal.moderation.eyebrow")}</span>
+          <h2>{t("portal.moderation.heading")}</h2>
         </div>
-        <span className="badge">{data.gradeStatus}</span>
+        <span className="badge">
+          {getLocalizedStatus(data.gradeStatus, lang)}
+        </span>
       </div>
       <div className="table-wrap">
         <table>
           <thead>
             <tr>
-              <th>Roll number</th>
-              <th>Name</th>
-              <th>Total</th>
-              <th>Grade points</th>
+              <th>{t("portal.moderation.colRoll")}</th>
+              <th>{t("portal.moderation.colName")}</th>
+              <th>{t("portal.moderation.colTotal")}</th>
+              <th>{t("portal.moderation.colGp")}</th>
             </tr>
           </thead>
           <tbody>
@@ -607,11 +612,11 @@ function Moderation() {
         </table>
       </div>
       <label>
-        Moderation note
+        {t("portal.moderation.noteLabel")}
         <textarea
           value={note}
           onChange={(e) => setNote(e.target.value)}
-          placeholder="Explain a requested correction or approval."
+          placeholder={t("portal.moderation.notePlaceholder")}
         />
       </label>
       <div className="button-row">
@@ -623,10 +628,10 @@ function Moderation() {
               (d) => ({ ...d, gradeStatus: "Returned", moderationNote: note }),
               "Exam Cell returned marks for correction",
             );
-            toast("Returned to faculty with your feedback.");
+            toast(t("portal.moderation.toastReturned"));
           }}
         >
-          Return for correction
+          {t("portal.moderation.returnBtn")}
         </button>
         <button
           className="btn"
@@ -636,10 +641,10 @@ function Moderation() {
               (d) => ({ ...d, gradeStatus: "Approved", moderationNote: note }),
               "Exam Cell approved grades",
             );
-            toast("Approved. Ready to publish.");
+            toast(t("portal.moderation.toastApproved"));
           }}
         >
-          Approve grades <Check size={17} />
+          {t("portal.moderation.approveBtn")} <Check size={17} />
         </button>
         <button
           className="btn"
@@ -649,73 +654,78 @@ function Moderation() {
               (d) => ({ ...d, gradeStatus: "Published" }),
               "Results published locally; email dispatch simulated",
             );
-            toast("Results published in the student demo. No email was sent.");
+            toast(t("portal.moderation.toastPublished"));
           }}
         >
-          Publish results <ArrowUpRight size={17} />
+          {t("portal.moderation.publishBtn")} <ArrowUpRight size={17} />
         </button>
       </div>
-      <p className="muted">
-        Faculty must submit before moderation. Publication makes results visible
-        in the Student workspace.
-      </p>
+      <p className="muted">{t("portal.moderation.helpText")}</p>
     </div>
   );
 }
+
 function Results() {
   const { data } = useDemo();
-  const rows = courses.map((c, i) => ({
-    ...c,
-    points:
-      i === 0
-        ? gradePoint(data.marks[0].quiz + data.marks[0].mid + data.marks[0].end)
-        : [9, 8, 9, 8][i - 1],
-  }));
+  const { lang, t } = useI18n();
+  const rows = courses.map((raw, i) => {
+    const c = getLocalizedCourse(raw, lang);
+    return {
+      ...c,
+      points:
+        i === 0
+          ? gradePoint(
+              data.marks[0].quiz + data.marks[0].mid + data.marks[0].end,
+            )
+          : [9, 8, 9, 8][i - 1],
+    };
+  });
   return (
     <div className="panel printable">
-      <span className="eyebrow">
-        DEMONSTRATION GRADE CARD · NOT AN OFFICIAL TRANSCRIPT
-      </span>
-      <h2>Semester III · 2026–27</h2>
+      <span className="eyebrow">{t("portal.results.eyebrow")}</span>
+      <h2>{t("portal.results.heading")}</h2>
       {data.gradeStatus !== "Published" ? (
         <div className="empty-state">
           <Clock size={36} />
-          <h3>Your results haven’t been published yet.</h3>
-          <p>
-            Complete the Faculty submission and Exam Cell approval workflow to
-            see this semester’s grade card.
-          </p>
+          <h3>{t("portal.results.unpublishedTitle")}</h3>
+          <p>{t("portal.results.unpublishedBody")}</p>
           <Login
             trigger={
-              <button className="btn secondary">Switch demo role</button>
+              <button className="btn secondary">
+                {t("portal.results.switchRoleBtn")}
+              </button>
             }
           />
         </div>
       ) : (
         <>
-          <p>Aarav Sharma · BCSAI2023001 · B.Tech CSAI</p>
+          <p>{t("portal.results.studentMeta")}</p>
           <div className="dashboard-stats">
             <div className="stat-card">
-              <span>SGPA</span>
+              <span>{t("portal.results.sgpa")}</span>
               <strong>{gpa(rows).toFixed(2)}</strong>
-              <small>{rows.reduce((s, r) => s + r.credits, 0)} credits</small>
+              <small>
+                {t("portal.results.creditsCount", {
+                  count: rows.reduce((s, r) => s + r.credits, 0),
+                })}
+              </small>
             </div>
             <div className="stat-card">
-              <span>CGPA</span>
+              <span>{t("portal.results.cgpa")}</span>
               <strong>
                 {gpa([...rows, { credits: 40, points: 8.4 }]).toFixed(2)}
               </strong>
-              <small>Includes 40 prior demo credits at 8.40</small>
+              <small>{t("portal.results.priorCredits")}</small>
             </div>
           </div>
           <div className="table-wrap">
             <table>
               <thead>
                 <tr>
-                  <th>Course</th>
-                  <th>Subject</th>
-                  <th>Credits</th>
-                  <th>Grade points</th>
+                  <th>{t("portal.results.colCourse")}</th>
+                  <th>{t("portal.results.colSubject")}</th>
+                  <th>{t("portal.results.colCredits")}</th>
+                  <th>{t("portal.results.colGp")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -730,32 +740,32 @@ function Results() {
               </tbody>
             </table>
           </div>
-          <p className="muted">
-            CS301 uses the submitted marks. Other course grades and previous
-            credits are seeded demo values.
-          </p>
+          <p className="muted">{t("portal.results.disclaimer")}</p>
           <button className="btn secondary" onClick={() => window.print()}>
-            <Download size={17} /> Print / save grade card as PDF
+            <Download size={17} /> {t("portal.results.printBtn")}
           </button>
         </>
       )}
     </div>
   );
 }
+
 function Finance({ editable }: { editable: boolean }) {
   const { data, update, toast } = useDemo();
+  const { lang, t } = useI18n();
   const [q, setQ] = useState("");
   const [utr, setUtr] = useState("");
   const [fee, setFee] = useState("Hostel rent");
   const [error, setError] = useState("");
+
   async function importFees(file: File) {
     try {
-      if (file.size > 2e6) throw Error("Workbook must be smaller than 2 MB.");
+      if (file.size > 2e6) throw Error(t("portal.finance.errSize"));
       const ExcelJS = await import("exceljs");
       const book = new ExcelJS.Workbook();
       await book.xlsx.load(await file.arrayBuffer());
       const s = book.worksheets[0];
-      if (!s || s.rowCount !== 5) throw Error("Expected four fee records.");
+      if (!s || s.rowCount !== 5) throw Error(t("portal.finance.errRows"));
       const rows = data.fees.map((r, i) => ({
         name: String(s.getCell(i + 2, 1).value),
         amount: Number(s.getCell(i + 2, 2).value),
@@ -771,36 +781,35 @@ function Finance({ editable }: { editable: boolean }) {
             (r.status === "Paid" && !r.utr.trim()),
         )
       )
-        throw Error(
-          "Preserve fee categories and amounts, use Paid / Pending / Partial, and provide a UTR for paid records.",
-        );
+        throw Error(t("portal.finance.errFormat"));
       update((d) => ({ ...d, fees: rows }), "Bank workbook reconciled");
-      toast("Demo bank records reconciled.");
+      toast(t("portal.finance.toastReconciled"));
       setError("");
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Invalid workbook.");
+      setError(e instanceof Error ? e.message : t("portal.finance.errInvalid"));
     }
   }
+
   return (
     <>
       <div className="panel">
         <div className="section-heading">
-          <h2>Student fee ledger</h2>
+          <h2>{t("portal.finance.heading")}</h2>
           <button
             className="btn secondary"
             onClick={() =>
               workbookDownload("fees", data).catch(() =>
-                setError("Export failed."),
+                setError(t("portal.finance.errExport")),
               )
             }
           >
-            <Download size={16} /> Export Excel
+            <Download size={16} /> {t("portal.finance.exportExcel")}
           </button>
         </div>
         <label>
-          Find student
+          {t("portal.finance.findStudent")}
           <input
-            placeholder="BCSAI2023001 or Aarav Sharma"
+            placeholder={t("portal.finance.findPlaceholder")}
             value={q}
             onChange={(e) => setQ(e.target.value)}
           />
@@ -811,29 +820,30 @@ function Finance({ editable }: { editable: boolean }) {
         ) ? (
           <>
             <p>
-              <strong>Aarav Sharma</strong> · BCSAI2023001 · B.Tech CSAI
+              <strong>Aarav Sharma</strong> · BCSAI2023001 ·{" "}
+              {t("portal.finance.studentHeader")}
             </p>
             <div className="table-wrap">
               <table>
                 <thead>
                   <tr>
-                    <th>Fee category</th>
-                    <th>Amount</th>
-                    <th>Status</th>
-                    <th>Transaction reference</th>
-                    <th>Receipt</th>
+                    <th>{t("portal.finance.colCategory")}</th>
+                    <th>{t("portal.finance.colAmount")}</th>
+                    <th>{t("portal.finance.colStatus")}</th>
+                    <th>{t("portal.finance.colRef")}</th>
+                    <th>{t("portal.finance.colReceipt")}</th>
                   </tr>
                 </thead>
                 <tbody>
                   {data.fees.map((f) => (
                     <tr key={f.name}>
-                      <td>{f.name}</td>
+                      <td>{getLocalizedFeeName(f.name, lang)}</td>
                       <td>₹{f.amount.toLocaleString("en-IN")}</td>
                       <td>
                         <span
                           className={`badge ${f.status === "Paid" ? "green" : ""}`}
                         >
-                          {f.status}
+                          {getLocalizedStatus(f.status, lang)}
                         </span>
                       </td>
                       <td>{f.utr || "—"}</td>
@@ -844,11 +854,12 @@ function Finance({ editable }: { editable: boolean }) {
                             onClick={() =>
                               download(
                                 "demo-receipt.txt",
-                                `DEMONSTRATION RECEIPT — NOT VALID FOR PAYMENT\nAarav Sharma BCSAI2023001\n${f.name}: INR ${f.amount}\nReference: ${f.utr}`,
+                                `${t("portal.finance.receiptHeader")}\nAarav Sharma BCSAI2023001\n${getLocalizedFeeName(f.name, lang)}: INR ${f.amount}\nRef: ${f.utr}`,
                               )
                             }
                           >
-                            Download <Download size={15} />
+                            {t("portal.finance.download")}{" "}
+                            <Download size={15} />
                           </button>
                         ) : (
                           "—"
@@ -860,7 +871,7 @@ function Finance({ editable }: { editable: boolean }) {
               </table>
             </div>
             <div className="ledger-total">
-              Outstanding balance{" "}
+              {t("portal.finance.outstandingBalance")}{" "}
               <strong>
                 ₹
                 {data.fees
@@ -871,14 +882,12 @@ function Finance({ editable }: { editable: boolean }) {
             </div>
           </>
         ) : (
-          <div className="empty-state">
-            No matching student in the demo cohort.
-          </div>
+          <div className="empty-state">{t("portal.finance.noStudent")}</div>
         )}
       </div>
       {editable ? (
         <div className="panel">
-          <h3>Reconcile a payment</h3>
+          <h3>{t("portal.finance.reconcileHeading")}</h3>
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -891,36 +900,38 @@ function Finance({ editable }: { editable: boolean }) {
                 }),
                 "Accounts reconciled " + fee,
               );
-              toast("Payment marked paid in the demo ledger.");
+              toast(t("portal.finance.toastMarkedPaid"));
               setUtr("");
             }}
           >
             <div className="filter-bar">
               <label>
-                Fee
+                {t("portal.finance.feeLabel")}
                 <select value={fee} onChange={(e) => setFee(e.target.value)}>
                   {data.fees.map((f) => (
-                    <option key={f.name}>{f.name}</option>
+                    <option key={f.name} value={f.name}>
+                      {getLocalizedFeeName(f.name, lang)}
+                    </option>
                   ))}
                 </select>
               </label>
               <label>
-                Bank / UTR reference
+                {t("portal.finance.utrLabel")}
                 <input
                   required
                   minLength={4}
                   value={utr}
                   onChange={(e) => setUtr(e.target.value)}
-                  placeholder="DEMO-UTR-001"
+                  placeholder={t("portal.finance.utrPlaceholder")}
                 />
               </label>
               <button className="btn">
-                Mark as paid <Check size={16} />
+                {t("portal.finance.markPaidBtn")} <Check size={16} />
               </button>
             </div>
           </form>
           <label className="btn secondary">
-            <Upload size={16} /> Import bank reconciliation
+            <Upload size={16} /> {t("portal.finance.importBank")}
             <input
               className="sr-only"
               type="file"
@@ -939,15 +950,13 @@ function Finance({ editable }: { editable: boolean }) {
         </div>
       ) : (
         <div className="panel">
-          <h3>Payment options</h3>
-          <p>
-            For the demonstration, accounts staff can reconcile fees by
-            switching to the Accounts role. Real payments are not processed
-            here.
-          </p>
+          <h3>{t("portal.finance.paymentOptionsHeading")}</h3>
+          <p>{t("portal.finance.paymentOptionsBody")}</p>
           <Login
             trigger={
-              <button className="btn secondary">Switch to a staff demo</button>
+              <button className="btn secondary">
+                {t("portal.finance.switchStaffBtn")}
+              </button>
             }
           />
         </div>
@@ -955,25 +964,36 @@ function Finance({ editable }: { editable: boolean }) {
     </>
   );
 }
+
 function Clearance({ role }: { role: Role }) {
   const { data, update, toast } = useDemo();
+  const { lang, t } = useI18n();
   const [note, setNote] = useState("");
   const student = role === "Student";
   const complete = data.stages.every((s) => s.status === "Approved");
   const pending = data.fees
     .filter((f) => f.status !== "Paid")
     .reduce((s, f) => s + f.amount, 0);
+  const reasons =
+    (lookupRaw(lang, "portal.clearance.reasons") as string[]) || [];
+  const reasonEn = ["Graduation", "Withdrawal", "Caution money refund"];
+  const reasonDisplay = (() => {
+    const idx = reasonEn.indexOf(data.reason);
+    return idx >= 0 && reasons[idx] ? reasons[idx] : data.reason;
+  })();
+
   return (
     <>
       <div className="panel">
         <div className="section-heading">
           <div>
-            <span className="eyebrow">BCSAI2023001 · AARAV SHARMA</span>
-            <h2>Seven steps. One clearance.</h2>
+            <span className="eyebrow">{t("portal.clearance.eyebrow")}</span>
+            <h2>{t("portal.clearance.heading")}</h2>
           </div>
           <span className="badge green">
-            {data.stages.filter((s) => s.status === "Approved").length} of 7
-            approved
+            {t("portal.clearance.approvedCount", {
+              count: data.stages.filter((s) => s.status === "Approved").length,
+            })}
           </span>
         </div>
         {student && !data.clearance ? (
@@ -984,28 +1004,26 @@ function Clearance({ role }: { role: Role }) {
                 (d) => ({ ...d, clearance: true }),
                 "Student initiated no-dues request",
               );
-              toast(
-                "Clearance request initiated. Switch to the staff roles to review.",
-              );
+              toast(t("portal.clearance.toastInitiated"));
             }}
           >
             <label>
-              Reason
+              {t("portal.clearance.reasonLabel")}
               <select
                 value={data.reason}
                 onChange={(e) =>
                   update((d) => ({ ...d, reason: e.target.value }))
                 }
               >
-                {["Graduation", "Withdrawal", "Caution money refund"].map(
-                  (r) => (
-                    <option key={r}>{r}</option>
-                  ),
-                )}
+                {reasonEn.map((r, idx) => (
+                  <option key={r} value={r}>
+                    {reasons[idx] || r}
+                  </option>
+                ))}
               </select>
             </label>
             <label>
-              Demo bank reference (use sample data only)
+              {t("portal.clearance.bankLabel")}
               <input
                 required
                 minLength={4}
@@ -1013,21 +1031,22 @@ function Clearance({ role }: { role: Role }) {
                 onChange={(e) =>
                   update((d) => ({ ...d, bank: e.target.value }))
                 }
-                placeholder="DEMO-BANK-001"
+                placeholder={t("portal.clearance.bankPlaceholder")}
               />
             </label>
             <button className="btn">
-              Initiate clearance <ArrowRight size={17} />
+              {t("portal.clearance.initiateBtn")} <ArrowRight size={17} />
             </button>
           </form>
         ) : !data.clearance ? (
-          <p>
-            No clearance request yet. Initiate one in the Student workspace.
-          </p>
+          <p>{t("portal.clearance.noRequest")}</p>
         ) : (
           <>
             <p>
-              Reason: {data.reason} · Demo bank reference: {data.bank}
+              {t("portal.clearance.summaryLine", {
+                reason: reasonDisplay,
+                bank: data.bank,
+              })}
             </p>
             <div className="clearance-progress">
               <span
@@ -1044,7 +1063,8 @@ function Clearance({ role }: { role: Role }) {
                   (role === "Accounts" && i === 6);
                 const previous = data.stages
                   .slice(0, i)
-                  .every((s) => s.status === "Approved");
+                  .every((st) => st.status === "Approved");
+                const stageLabel = getLocalizedStage(s.name, lang);
                 return (
                   <div key={s.name}>
                     <span
@@ -1053,21 +1073,14 @@ function Clearance({ role }: { role: Role }) {
                       {s.status === "Approved" ? <Check size={17} /> : i + 1}
                     </span>
                     <div>
-                      <strong>{s.name}</strong>
+                      <strong>{stageLabel}</strong>
                       <small>
-                        {s.note ||
-                          [
-                            "Academic credits and requirements",
-                            "Library returns and outstanding fines",
-                            "Laboratory assets and equipment",
-                            "Room inspection and vacation",
-                            "Mess balance reconciliation",
-                            "Sports equipment returns",
-                            "Final balance and refund verification",
-                          ][i]}
+                        {s.note || t(`portal.clearance.stageDescs.${i}`)}
                       </small>
                     </div>
-                    <span className="badge">{s.status}</span>
+                    <span className="badge">
+                      {getLocalizedStatus(s.status, lang)}
+                    </span>
                     {!student && authorized && (
                       <div className="button-row">
                         <button
@@ -1089,10 +1102,14 @@ function Clearance({ role }: { role: Role }) {
                               }),
                               `${role} approved ${s.name}`,
                             );
-                            toast(`${s.name} approved.`);
+                            toast(
+                              t("portal.clearance.toastStageApproved", {
+                                stage: stageLabel,
+                              }),
+                            );
                           }}
                         >
-                          Approve
+                          {t("portal.clearance.approveBtn")}
                         </button>
                         <button
                           className="text-link"
@@ -1111,7 +1128,7 @@ function Clearance({ role }: { role: Role }) {
                             )
                           }
                         >
-                          Needs action
+                          {t("portal.clearance.needsActionBtn")}
                         </button>
                       </div>
                     )}
@@ -1122,37 +1139,27 @@ function Clearance({ role }: { role: Role }) {
             {!student && (
               <>
                 <label>
-                  Review note
+                  {t("portal.clearance.reviewNoteLabel")}
                   <input
                     value={note}
                     onChange={(e) => setNote(e.target.value)}
-                    placeholder="Reason for clarification or approval"
+                    placeholder={t("portal.clearance.reviewNotePlaceholder")}
                   />
                 </label>
-                <p className="muted">
-                  Approvals follow the stage order. Faculty handles labs;
-                  Accounts handles final clearance. Use Super Admin to
-                  demonstrate the other department approvals. Accounts requires
-                  a zero outstanding balance.
-                </p>
+                <p className="muted">{t("portal.clearance.workflowNote")}</p>
               </>
             )}
             {complete && (
               <div className="success">
-                <h3>All departments cleared.</h3>
-                <p>
-                  Illustrative caution deposit: ₹10,000 · Deductions: ₹0 ·
-                  Refund preview: ₹10,000. No refund is executed.
-                </p>
+                <h3>{t("portal.clearance.clearedHeading")}</h3>
+                <p>{t("portal.clearance.clearedBody")}</p>
                 <button
                   className="btn secondary"
                   onClick={() => window.print()}
                 >
-                  <Download size={17} /> Print demo clearance certificate
+                  <Download size={17} /> {t("portal.clearance.printCertBtn")}
                 </button>
-                <p>
-                  DEMO CERTIFICATE · No official signature or verification QR
-                </p>
+                <p>{t("portal.clearance.demoCertNote")}</p>
               </div>
             )}
           </>
@@ -1161,8 +1168,21 @@ function Clearance({ role }: { role: Role }) {
     </>
   );
 }
+
 function Requests() {
   const { data, update, toast } = useDemo();
+  const { lang, t } = useI18n();
+  const reqTypesEn = [
+    "Bonafide certificate",
+    "Transcript",
+    "Leave application",
+    "Hostel maintenance",
+    "Fee clarification",
+    "Grievance",
+  ];
+  const reqTypes =
+    (lookupRaw(lang, "portal.requests.types") as string[]) || reqTypesEn;
+
   return (
     <>
       <form
@@ -1185,104 +1205,113 @@ function Requests() {
             }),
             "Student service request created",
           );
-          toast("Request saved locally.");
+          toast(t("portal.requests.toastSaved"));
           e.currentTarget.reset();
         }}
       >
-        <h3>How can we help?</h3>
+        <h3>{t("portal.requests.heading")}</h3>
         <label>
-          Request type
+          {t("portal.requests.typeLabel")}
           <select name="type">
-            {[
-              "Bonafide certificate",
-              "Transcript",
-              "Leave application",
-              "Hostel maintenance",
-              "Fee clarification",
-              "Grievance",
-            ].map((s) => (
-              <option key={s}>{s}</option>
+            {reqTypesEn.map((s, i) => (
+              <option key={s} value={s}>
+                {reqTypes[i] || s}
+              </option>
             ))}
           </select>
         </label>
         <label>
-          Details
+          {t("portal.requests.detailsLabel")}
           <textarea name="text" required minLength={10} />
         </label>
         <button className="btn">
-          Submit demo request <ArrowRight size={17} />
+          {t("portal.requests.submitBtn")} <ArrowRight size={17} />
         </button>
       </form>
       <div className="panel">
-        <h3>Your requests</h3>
+        <h3>{t("portal.requests.yourRequests")}</h3>
         {data.requests.length ? (
-          data.requests.map((r) => (
-            <div className="list-link" key={r.id}>
-              <div>
-                <strong>{r.type}</strong>
-                <p>{r.text}</p>
-                <small>{r.id}</small>
+          data.requests.map((r) => {
+            const idx = reqTypesEn.indexOf(r.type);
+            const displayType =
+              idx >= 0 && reqTypes[idx] ? reqTypes[idx] : r.type;
+            return (
+              <div className="list-link" key={r.id}>
+                <div>
+                  <strong>{displayType}</strong>
+                  <p>{r.text}</p>
+                  <small>{r.id}</small>
+                </div>
+                <span className="badge">
+                  {getLocalizedStatus(r.status, lang)}
+                </span>
               </div>
-              <span className="badge">{r.status}</span>
-            </div>
-          ))
+            );
+          })
         ) : (
-          <p className="muted">
-            No requests yet. Submit one above to see its status here.
-          </p>
+          <p className="muted">{t("portal.requests.empty")}</p>
         )}
       </div>
     </>
   );
 }
+
 function Hostel() {
   const [day, setDay] = useState("Monday");
+  const { lang, t } = useI18n();
+  const daysEn = [
+    "Monday",
+    "Tuesday",
+    "Wednesday",
+    "Thursday",
+    "Friday",
+    "Saturday",
+    "Sunday",
+  ];
+  const days = (lookupRaw(lang, "portal.hostel.days") as string[]) || daysEn;
+
   return (
     <>
       <div className="two-col">
         <div className="panel">
           <Building2 size={27} />
-          <h2>Your campus home.</h2>
-          <span className="badge">Sample allotment</span>
-          <p>Hostel A · Room 214 · Shared accommodation</p>
+          <h2>{t("portal.hostel.homeHeading")}</h2>
+          <span className="badge">{t("portal.hostel.sampleBadge")}</span>
+          <p>{t("portal.hostel.roomMeta")}</p>
           <Link className="btn secondary" href="/dashboard/student/requests">
-            Report a maintenance issue
+            {t("portal.hostel.reportIssueBtn")}
           </Link>
         </div>
         <div className="panel">
-          <h3>Daily mess menu</h3>
+          <h3>{t("portal.hostel.menuHeading")}</h3>
           <label>
-            Day
+            {t("portal.hostel.dayLabel")}
             <select value={day} onChange={(e) => setDay(e.target.value)}>
-              {[
-                "Monday",
-                "Tuesday",
-                "Wednesday",
-                "Thursday",
-                "Friday",
-                "Saturday",
-                "Sunday",
-              ].map((d) => (
-                <option key={d}>{d}</option>
+              {daysEn.map((d, idx) => (
+                <option key={d} value={d}>
+                  {days[idx] || d}
+                </option>
               ))}
             </select>
           </label>
           {[
             [
-              "Breakfast",
-              day === "Monday" ? "Poha, fruit & tea" : "Paratha, curd & tea",
+              t("portal.hostel.breakfast"),
+              day === "Monday"
+                ? t("portal.hostel.breakfastMon")
+                : t("portal.hostel.breakfastOther"),
             ],
             [
-              "Lunch",
+              t("portal.hostel.lunch"),
               day === "Friday"
-                ? "Rajma, rice & salad"
-                : "Dal, rice, roti & vegetables",
+                ? t("portal.hostel.lunchFri")
+                : t("portal.hostel.lunchOther"),
             ],
             [
-              "Dinner",
+              t("portal.hostel.dinner"),
               day === "Sunday"
-                ? "Paneer, roti & rice"
-                : "Seasonal vegetables, dal & roti",
+                ? t("portal.hostel.dinnerSun")
+                : t("portal.hostel.dinnerOther"),
             ],
           ].map(([n, v]) => (
             <div className="list-link" key={n}>
@@ -1290,21 +1319,24 @@ function Hostel() {
               <span>{v}</span>
             </div>
           ))}
-          <p className="muted small">
-            Illustrative menu for the demonstration.
-          </p>
+          <p className="muted small">{t("portal.hostel.menuNote")}</p>
         </div>
       </div>
       <Link className="text-link" href="/campus-life/hostels">
-        Hostel rules & official resources →
+        {t("portal.hostel.rulesLink")}
       </Link>
     </>
   );
 }
+
 function Content() {
   const { data, update, toast } = useDemo();
+  const { lang, t } = useI18n();
   const [hero, setHero] = useState(data.hero);
   const [stats, setStats] = useState(data.stats);
+  const statLabels =
+    (lookupRaw(lang, "portal.content.statLabels") as string[]) || [];
+
   return (
     <>
       <form
@@ -1312,12 +1344,12 @@ function Content() {
         onSubmit={(e) => {
           e.preventDefault();
           update((d) => ({ ...d, hero, stats }), "Homepage content updated");
-          toast("Homepage updated in this browser.");
+          toast(t("portal.content.toastUpdated"));
         }}
       >
-        <h2>Make the first impression.</h2>
+        <h2>{t("portal.content.heading")}</h2>
         <label>
-          Homepage headline
+          {t("portal.content.headlineLabel")}
           <input
             required
             maxLength={85}
@@ -1326,29 +1358,27 @@ function Content() {
           />
         </label>
         <div className="filter-bar">
-          {["Program count", "B.Tech pathways", "Established year"].map(
-            (n, i) => (
-              <label key={n}>
-                {n}
-                <input
-                  required
-                  value={stats[i]}
-                  onChange={(e) =>
-                    setStats((s) =>
-                      s.map((v, j) => (i === j ? e.target.value : v)),
-                    )
-                  }
-                />
-              </label>
-            ),
-          )}
+          {statLabels.map((n, i) => (
+            <label key={i}>
+              {n}
+              <input
+                required
+                value={stats[i]}
+                onChange={(e) =>
+                  setStats((s) =>
+                    s.map((v, j) => (i === j ? e.target.value : v)),
+                  )
+                }
+              />
+            </label>
+          ))}
         </div>
         <div className="button-row">
           <button className="btn">
-            Save homepage <Check size={17} />
+            {t("portal.content.saveBtn")} <Check size={17} />
           </button>
           <Link className="btn secondary" href="/">
-            Preview website <ArrowUpRight size={17} />
+            {t("portal.content.previewBtn")} <ArrowUpRight size={17} />
           </Link>
         </div>
       </form>
@@ -1367,57 +1397,63 @@ function Content() {
             }),
             "Notice published locally",
           );
-          toast("Notice added to the public news page.");
+          toast(t("portal.content.toastNoticeAdded"));
           e.currentTarget.reset();
         }}
       >
-        <h3>Publish an announcement</h3>
+        <h3>{t("portal.content.publishHeading")}</h3>
         <label>
-          Title
+          {t("portal.content.titleLabel")}
           <input required name="title" />
         </label>
         <label>
-          Announcement
+          {t("portal.content.announcementLabel")}
           <textarea required name="body" />
         </label>
         <button className="btn">
-          Publish demo notice <ArrowUpRight size={17} />
+          {t("portal.content.publishBtn")} <ArrowUpRight size={17} />
         </button>
       </form>
     </>
   );
 }
+
 function TenderManager() {
   const { data, update, toast } = useDemo();
+  const { lang, t } = useI18n();
   const [selected, setSelected] = useState(data.tenders[0].id);
-  const item = data.tenders.find((t) => t.id === selected)!;
+  const item = data.tenders.find((x) => x.id === selected)!;
+
   return (
     <>
       <div className="panel">
-        <h3>Manage tender lifecycle</h3>
+        <h3>{t("portal.tenderManager.heading")}</h3>
         <label>
-          Tender
+          {t("portal.tenderManager.tenderLabel")}
           <select
             value={selected}
             onChange={(e) => setSelected(e.target.value)}
           >
-            {data.tenders.map((t) => (
-              <option key={t.id} value={t.id}>
-                {t.title}
-              </option>
-            ))}
+            {data.tenders.map((raw) => {
+              const lt = getLocalizedTender(raw, lang);
+              return (
+                <option key={raw.id} value={raw.id}>
+                  {lt.title}
+                </option>
+              );
+            })}
           </select>
         </label>
         <label>
-          Status
+          {t("portal.tenderManager.statusLabel")}
           <select
             value={item.status}
             onChange={(e) =>
               update(
                 (d) => ({
                   ...d,
-                  tenders: d.tenders.map((t) =>
-                    t.id === selected ? { ...t, status: e.target.value } : t,
+                  tenders: d.tenders.map((x) =>
+                    x.id === selected ? { ...x, status: e.target.value } : x,
                   ),
                 }),
                 "Tender status changed",
@@ -1431,42 +1467,44 @@ function TenderManager() {
               "Awarded",
               "Archived",
             ].map((s) => (
-              <option key={s}>{s}</option>
+              <option key={s} value={s}>
+                {getLocalizedStatus(s, lang)}
+              </option>
             ))}
           </select>
         </label>
         <label>
-          Closing date
+          {t("portal.tenderManager.closingDateLabel")}
           <input
             type="date"
             value={item.closing}
             onChange={(e) =>
               update((d) => ({
                 ...d,
-                tenders: d.tenders.map((t) =>
-                  t.id === selected ? { ...t, closing: e.target.value } : t,
+                tenders: d.tenders.map((x) =>
+                  x.id === selected ? { ...x, closing: e.target.value } : x,
                 ),
               }))
             }
           />
         </label>
         <label>
-          Corrigendum
+          {t("portal.tenderManager.corrigendumLabel")}
           <textarea
             value={item.corrigenda}
             onChange={(e) =>
               update((d) => ({
                 ...d,
-                tenders: d.tenders.map((t) =>
-                  t.id === selected ? { ...t, corrigenda: e.target.value } : t,
+                tenders: d.tenders.map((x) =>
+                  x.id === selected ? { ...x, corrigenda: e.target.value } : x,
                 ),
               }))
             }
           />
         </label>
-        <p className="muted">Changes save locally as you edit.</p>
+        <p className="muted">{t("portal.tenderManager.autoSaveNote")}</p>
         <Link className="btn secondary" href="/tenders">
-          Preview procurement page <ArrowUpRight size={17} />
+          {t("portal.tenderManager.previewBtn")} <ArrowUpRight size={17} />
         </Link>
       </div>
       <form
@@ -1491,50 +1529,49 @@ function TenderManager() {
             }),
             "Demo tender created",
           );
-          toast("Tender added.");
+          toast(t("portal.tenderManager.toastAdded"));
           e.currentTarget.reset();
         }}
       >
-        <h3>New tender notice</h3>
+        <h3>{t("portal.tenderManager.newHeading")}</h3>
         <label>
-          Reference number
+          {t("portal.tenderManager.refLabel")}
           <input name="id" required />
         </label>
         <label>
-          Title
+          {t("portal.tenderManager.titleLabel")}
           <input name="title" required />
         </label>
         <label>
-          Description
+          {t("portal.tenderManager.descLabel")}
           <textarea name="description" required />
         </label>
         <label>
-          Closing date
+          {t("portal.tenderManager.closingDateLabel")}
           <input type="date" name="date" required />
         </label>
         <button className="btn">
-          Create tender <Plus size={17} />
+          {t("portal.tenderManager.createBtn")} <Plus size={17} />
         </button>
       </form>
     </>
   );
 }
+
 function Access({ mode }: { mode: string }) {
   const { data, update, toast } = useDemo();
+  const { lang, t } = useI18n();
   return (
     <div className="panel">
       <h2>
         {mode === "roles"
-          ? "Design the right access."
-          : "People in your campus."}
+          ? t("portal.access.rolesHeading")
+          : t("portal.access.usersHeading")}
       </h2>
-      <p className="muted">
-        These controls demonstrate administration only. Client-side role
-        selection is not authentication or authorization.
-      </p>
+      <p className="muted">{t("portal.access.disclaimer")}</p>
       {mode === "roles" ? (
         <>
-          <h3>Custom role permission preview</h3>
+          <h3>{t("portal.access.permHeading")}</h3>
           {[
             "users:manage",
             "rbac:assign",
@@ -1564,10 +1601,7 @@ function Access({ mode }: { mode: string }) {
               {p}
             </label>
           ))}
-          <p>
-            Permission selections are stored for review; they do not alter the
-            predefined demo workspaces.
-          </p>
+          <p>{t("portal.access.permNote")}</p>
         </>
       ) : (
         <>
@@ -1575,7 +1609,7 @@ function Access({ mode }: { mode: string }) {
             <div className="list-link" key={i}>
               <strong>{u.name}</strong>
               <label>
-                Role
+                {t("portal.access.roleLabel")}
                 <select
                   value={u.role}
                   onChange={(e) =>
@@ -1591,7 +1625,9 @@ function Access({ mode }: { mode: string }) {
                   }
                 >
                   {roles.map((r) => (
-                    <option key={r}>{r}</option>
+                    <option key={r} value={r}>
+                      {getLocalizedRole(r, lang)}
+                    </option>
                   ))}
                 </select>
               </label>
@@ -1609,7 +1645,9 @@ function Access({ mode }: { mode: string }) {
                   )
                 }
               >
-                {u.active ? "Suspend" : "Reactivate"}
+                {u.active
+                  ? t("portal.access.suspend")
+                  : t("portal.access.reactivate")}
               </button>
             </div>
           ))}
@@ -1631,16 +1669,16 @@ function Access({ mode }: { mode: string }) {
                 }),
                 "Demo user created",
               );
-              toast("Demo user added.");
+              toast(t("portal.access.toastAdded"));
               e.currentTarget.reset();
             }}
           >
             <label>
-              New user name
+              {t("portal.access.newUserName")}
               <input required name="name" />
             </label>
             <button className="btn">
-              Add demo user <Plus size={16} />
+              {t("portal.access.addUserBtn")} <Plus size={16} />
             </button>
           </form>
         </>
@@ -1648,20 +1686,22 @@ function Access({ mode }: { mode: string }) {
     </div>
   );
 }
+
 function CurriculumEditor() {
   const { data, update, toast } = useDemo();
+  const { t } = useI18n();
   return (
     <form
       className="panel"
       onSubmit={(e) => {
         e.preventDefault();
-        toast("Course description saved locally.");
+        toast(t("portal.curriculumEditor.toastSaved"));
       }}
     >
-      <h2>Assigned subject: CS301</h2>
-      <p>Design & Analysis of Algorithms · 5 credits · 3–1–2</p>
+      <h2>{t("portal.curriculumEditor.heading")}</h2>
+      <p>{t("portal.curriculumEditor.meta")}</p>
       <label>
-        Syllabus description
+        {t("portal.curriculumEditor.label")}
         <textarea
           rows={6}
           value={data.syllabus}
@@ -1674,32 +1714,31 @@ function CurriculumEditor() {
         />
       </label>
       <button className="btn">
-        Save syllabus <Check size={16} />
+        {t("portal.curriculumEditor.saveBtn")} <Check size={16} />
       </button>
-      <p className="muted">
-        This editing preview is separate from the sample public course catalog
-        pending academic approval.
-      </p>
+      <p className="muted">{t("portal.curriculumEditor.note")}</p>
     </form>
   );
 }
+
 function MediaManager() {
   const { data, update, toast } = useDemo();
+  const { t } = useI18n();
   const [alt, setAlt] = useState("");
   return (
     <>
       <div className="panel">
-        <h2>Campus media library</h2>
+        <h2>{t("portal.media.heading")}</h2>
         <label>
-          Image description
+          {t("portal.media.imageDescLabel")}
           <input
             value={alt}
             onChange={(e) => setAlt(e.target.value)}
-            placeholder="Describe the image for screen readers"
+            placeholder={t("portal.media.imageDescPlaceholder")}
           />
         </label>
         <label className="btn secondary">
-          <Upload size={17} /> Add image
+          <Upload size={17} /> {t("portal.media.addImageBtn")}
           <input
             className="sr-only"
             type="file"
@@ -1709,7 +1748,7 @@ function MediaManager() {
               const f = e.target.files?.[0];
               if (!f) return;
               if (f.size > 700000) {
-                toast("Use an image smaller than 700 KB for local storage.");
+                toast(t("portal.media.toastSize"));
                 return;
               }
               const reader = new FileReader();
@@ -1724,7 +1763,7 @@ function MediaManager() {
                   }),
                   "Media image added",
                 );
-                toast("Image added to the demo gallery.");
+                toast(t("portal.media.toastAdded"));
                 setAlt("");
               };
               reader.readAsDataURL(f);
@@ -1747,16 +1786,16 @@ function MediaManager() {
                   })
                 }
               >
-                Move earlier
+                {t("portal.media.moveEarlier")}
               </button>
             </div>
           ))}
         </div>
       </div>
       <div className="panel">
-        <h3>Admission brochure replacement preview</h3>
+        <h3>{t("portal.media.brochureHeading")}</h3>
         <label className="btn secondary">
-          <Upload size={17} /> Choose PDF
+          <Upload size={17} /> {t("portal.media.choosePdf")}
           <input
             type="file"
             className="sr-only"
@@ -1768,18 +1807,13 @@ function MediaManager() {
                   (d) => ({ ...d, brochureName: f.name }),
                   "Brochure replacement selected",
                 );
-                toast(
-                  "Filename recorded. Production will upload the document.",
-                );
+                toast(t("portal.media.toastPdf"));
               }
             }}
           />
         </label>
-        <p>{data.brochureName || "No replacement selected."}</p>
-        <p className="muted">
-          File selection demonstrates the workflow. PDF contents are not stored
-          or published.
-        </p>
+        <p>{data.brochureName || t("portal.media.noFile")}</p>
+        <p className="muted">{t("portal.media.note")}</p>
       </div>
     </>
   );

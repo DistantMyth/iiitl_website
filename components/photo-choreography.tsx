@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useI18n } from "./provider";
 
 export interface PhotoChoreographyProps {
   images: {
@@ -14,11 +15,10 @@ export interface PhotoChoreographyProps {
   label?: string;
 }
 
-export function PhotoChoreography({
-  images,
-  label = "Campus moments",
-}: PhotoChoreographyProps) {
+export function PhotoChoreography({ images, label }: PhotoChoreographyProps) {
   const rootRef = useRef<HTMLElement>(null);
+  const { t } = useI18n();
+  const heading = label || t("campus.choreoLabel");
 
   useEffect(() => {
     const root = rootRef.current;
@@ -42,38 +42,42 @@ export function PhotoChoreography({
   }, []);
 
   return (
-    <section className="choreo" ref={rootRef} aria-label={label}>
+    <section className="choreo" ref={rootRef} aria-label={heading}>
       <div className="choreo-heading">
-        <h2>{label}</h2>
+        <h2>{heading}</h2>
       </div>
       <div className="choreo-stage">
         <figure className="choreo-card choreo-hero">
-          <img src={images.topRight} alt="IIIT Lucknow campus" loading="lazy" />
-          <figcaption>Our campus</figcaption>
+          <img
+            src={images.topRight}
+            alt={t("campus.choreoAlts.campus")}
+            loading="lazy"
+          />
+          <figcaption>{t("campus.choreoCaptions.campus")}</figcaption>
         </figure>
         <figure className="choreo-card choreo-a">
           <img
             src={images.topLeft}
-            alt="A view across the IIIT Lucknow campus"
+            alt={t("campus.choreoAlts.explore")}
             loading="lazy"
           />
-          <figcaption>Room to explore</figcaption>
+          <figcaption>{t("campus.choreoCaptions.explore")}</figcaption>
         </figure>
         <figure className="choreo-card choreo-c">
           <img
             src={images.bottomLeft}
-            alt="Laboratory facilities at IIIT Lucknow"
+            alt={t("campus.choreoAlts.practice")}
             loading="lazy"
           />
-          <figcaption>Learning in practice</figcaption>
+          <figcaption>{t("campus.choreoCaptions.practice")}</figcaption>
         </figure>
         <figure className="choreo-card choreo-b">
           <img
             src={images.bottomRight}
-            alt="Convocation celebrations at IIIT Lucknow"
+            alt={t("campus.choreoAlts.milestones")}
             loading="lazy"
           />
-          <figcaption>Milestones together</figcaption>
+          <figcaption>{t("campus.choreoCaptions.milestones")}</figcaption>
         </figure>
       </div>
     </section>

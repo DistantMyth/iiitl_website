@@ -1,95 +1,63 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import {
-  ArrowUpRight,
-  Building2,
-  BookOpen,
-  Shield,
-  Download,
-} from "lucide-react";
+import { ArrowUpRight, BookOpen } from "lucide-react";
 import { PageHero, ContactForm } from "./public-pages";
 import { Login } from "./shell";
+import { useI18n } from "./provider";
+
 export function StudentServices({ kind }: { kind: string }) {
-  const hostel = kind === "hostels";
+  const { t } = useI18n();
+  const serviceKey =
+    kind === "hostels"
+      ? "hostels"
+      : kind === "sports"
+        ? "sports"
+        : "counselling";
+
+  const linkTargets: Record<string, string[]> = {
+    hostels: ["/legacy/room-allotment", "/forms", "/academics/fees"],
+    sports: ["/campus-life/clubs/eifer", "/news"],
+    counselling: [
+      "/contact",
+      "/governance/sgrc",
+      "/governance/anti-ragging",
+      "/governance/icc",
+    ],
+  };
+
+  const imageSrc =
+    serviceKey === "hostels"
+      ? "/assets/images/girls_hostel_galary_2.jpg"
+      : serviceKey === "sports"
+        ? "/assets/images/table_tennis_team.jpg"
+        : "/assets/images/homepage/institute-pic-f.jpg";
+
+  const targets = linkTargets[serviceKey];
+
   return (
     <>
       <PageHero
-        title={
-          hostel
-            ? "A home for your next chapter."
-            : kind === "sports"
-              ? "Show up. Team up. Play."
-              : "You don’t have to figure it out alone."
-        }
-        kicker="STUDENT LIFE & SUPPORT"
-        description={
-          hostel
-            ? "Campus accommodation, everyday meals, and the people who help you settle in."
-            : kind === "sports"
-              ? "Make space for movement, teamwork, and a little friendly competition."
-              : "Find a starting point for academic, personal, and campus concerns."
-        }
+        title={t(`services.${serviceKey}.heroTitle`)}
+        kicker={t("services.kicker")}
+        description={t(`services.${serviceKey}.heroDesc`)}
       />
       <section className="section">
         <div className="two-col">
           <div>
             <img
               className="wide-photo"
-              src={
-                hostel
-                  ? "/assets/images/girls_hostel_galary_2.jpg"
-                  : kind === "sports"
-                    ? "/assets/images/table_tennis_team.jpg"
-                    : "/assets/images/homepage/institute-pic-f.jpg"
-              }
-              alt={
-                hostel
-                  ? "Campus hostel facilities"
-                  : kind === "sports"
-                    ? "IIIT Lucknow table tennis team"
-                    : "IIIT Lucknow campus"
-              }
+              src={imageSrc}
+              alt={t(`services.${serviceKey}.photoAlt`)}
             />
-            <h2>
-              {hostel
-                ? "Make yourself at home."
-                : kind === "sports"
-                  ? "Find your team."
-                  : "A good place to start."}
-            </h2>
-            <p>
-              {hostel
-                ? "Explore room allotment information and campus support. The student portal demonstrates your room assignment, daily mess menu, and a maintenance request workflow."
-                : kind === "sports"
-                  ? "Campus sports bring students together through recreation and competition. Explore the sports community and discover activities through campus announcements."
-                  : "Whether you’re settling into campus life, managing academic pressure, or looking for support, contact the institute for current counselling services and appointment arrangements."}
-            </p>
+            <h2>{t(`services.${serviceKey}.heading`)}</h2>
+            <p>{t(`services.${serviceKey}.body`)}</p>
           </div>
           <aside className="panel">
-            <h3>
-              {hostel ? "Your campus essentials" : "Find the right support"}
-            </h3>
-            {(hostel
-              ? [
-                  ["Room allotment", "/legacy/room-allotment"],
-                  ["Official forms", "/forms"],
-                  ["Fee structure", "/academics/fees"],
-                ]
-              : kind === "sports"
-                ? [
-                    ["Sports community", "/campus-life/clubs/eifer"],
-                    ["Campus events", "/news"],
-                  ]
-                : [
-                    ["Contact the institute", "/contact"],
-                    ["Student grievance committee", "/governance/sgrc"],
-                    ["Anti-ragging support", "/governance/anti-ragging"],
-                    ["Internal Complaints Committee", "/governance/icc"],
-                  ]
-            ).map(([n, p]) => (
-              <Link className="list-link" key={p} href={p}>
-                {n}
+            <h3>{t(`services.${serviceKey}.asideHeading`)}</h3>
+            {targets.map((href, idx) => (
+              <Link className="list-link" key={href} href={href}>
+                {t(`services.${serviceKey}.links.${idx}`)}
                 <ArrowUpRight size={17} />
               </Link>
             ))}
@@ -97,14 +65,14 @@ export function StudentServices({ kind }: { kind: string }) {
               <Login
                 trigger={
                   <button className="btn">
-                    Explore student services <ArrowUpRight size={17} />
+                    {t("services.exploreStudentServices")}{" "}
+                    <ArrowUpRight size={17} />
                   </button>
                 }
               />
             </div>
             <p className="muted small" style={{ marginTop: 20 }}>
-              Room records, menus, and requests in the portal are illustrative.
-              Confirm operational details with the institute.
+              {t("services.studentPortalNote")}
             </p>
           </aside>
         </div>
@@ -112,20 +80,19 @@ export function StudentServices({ kind }: { kind: string }) {
     </>
   );
 }
+
 export function RtiExtras() {
   const [pages, setPages] = useState(0);
   const [exempt, setExempt] = useState(false);
+  const { t } = useI18n();
   return (
     <section className="section">
       <div className="two-col">
         <div className="panel">
-          <h2>RTI application preview</h2>
-          <p>
-            Illustrative fee calculator. Verify the applicable rules,
-            exemptions, and payment process with the CPIO before filing.
-          </p>
+          <h2>{t("services.rti.heading")}</h2>
+          <p>{t("services.rti.desc")}</p>
           <label>
-            Requested copy pages
+            {t("services.rti.pagesLabel")}
             <input
               type="number"
               min={0}
@@ -139,14 +106,14 @@ export function RtiExtras() {
               checked={exempt}
               onChange={(e) => setExempt(e.target.checked)}
             />{" "}
-            Demonstrate fee exemption
+            {t("services.rti.exemptLabel")}
           </label>
           <div className="ledger-total">
-            Demo estimate<strong>₹{exempt ? 0 : 10 + pages * 2}</strong>
+            {t("services.rti.estimateLabel")}
+            <strong>₹{exempt ? 0 : 10 + pages * 2}</strong>
           </div>
           <p className="small" style={{ marginTop: 15 }}>
-            Sample calculation: ₹10 application + ₹2 per page. Not a payment
-            demand.
+            {t("services.rti.sampleNote")}
           </p>
         </div>
         <ContactForm />
@@ -154,89 +121,53 @@ export function RtiExtras() {
     </section>
   );
 }
+
 export function ResearchDetail({ kind }: { kind: string }) {
-  const content: Record<
-    string,
-    { title: string; description: string; areas: string[]; url: string }
-  > = {
-    wcarl: {
-      title: "Wireless Communication & Advanced Research Lab",
-      description:
-        "Explore wireless systems, communication technologies, and the research questions behind a more connected world.",
-      areas: [
-        "Wireless networks",
-        "Communication systems",
-        "Signal processing",
-      ],
-      url: "https://iiitl.ac.in/index.php/research/",
-    },
-    create: {
-      title: "CREATE. Build what comes next.",
-      description:
-        "A starting point for student ideas, entrepreneurship, and research with a path to practical impact.",
-      areas: [
-        "Idea exploration",
-        "Mentorship & incubation",
-        "Industry connections",
-      ],
-      url: "https://iiitl.ac.in/index.php/incubation-centrecreate/",
-    },
-    publications: {
-      title: "Ideas, shared with the world.",
-      description:
-        "Explore the institute’s research output through the institutional research information network and faculty profiles.",
-      areas: [
-        "Faculty research profiles",
-        "Publications & citations",
-        "Collaboration opportunities",
-      ],
-      url: "https://iiitl.irins.org/",
-    },
+  const { t } = useI18n();
+  const urls: Record<string, string> = {
+    wcarl: "https://iiitl.ac.in/index.php/research/",
+    create: "https://iiitl.ac.in/index.php/incubation-centrecreate/",
+    publications: "https://iiitl.irins.org/",
   };
-  const c = content[kind];
+  const key = kind in urls ? kind : "wcarl";
   return (
     <>
       <PageHero
-        title={c.title}
-        kicker="RESEARCH & INNOVATION"
-        description={c.description}
+        title={t(`services.research.items.${key}.title`)}
+        kicker={t("services.research.kicker")}
+        description={t(`services.research.items.${key}.description`)}
       />
       <section className="section">
         <div className="resource-grid">
-          {c.areas.map((a) => (
-            <div className="resource-card" key={a}>
+          {[0, 1, 2].map((i) => (
+            <div className="resource-card" key={i}>
               <BookOpen size={26} />
-              <h3>{a}</h3>
+              <h3>{t(`services.research.items.${key}.areas.${i}`)}</h3>
               <Link className="text-link" href="/people/faculty">
-                Connect with faculty <ArrowUpRight size={17} />
+                {t("services.research.connectFaculty")}{" "}
+                <ArrowUpRight size={17} />
               </Link>
             </div>
           ))}
         </div>
         <div className="two-col">
           <div>
-            <h2>Good questions bring people together.</h2>
-            <p>
-              Discover research interests, connect with the institute, and
-              explore opportunities to collaborate.
-            </p>
+            <h2>{t("services.research.collabHeading")}</h2>
+            <p>{t("services.research.collabBody")}</p>
             <Link className="btn" href="/contact">
-              Discuss a collaboration <ArrowUpRight size={17} />
+              {t("services.research.collabCta")} <ArrowUpRight size={17} />
             </Link>
           </div>
           <aside className="panel">
-            <h3>Explore the source</h3>
-            <p>
-              Current publications, laboratory rosters, grants, and incubation
-              opportunities will be populated from approved institute records.
-            </p>
+            <h3>{t("services.research.sourceHeading")}</h3>
+            <p>{t("services.research.sourceBody")}</p>
             <a
               className="text-link"
-              href={c.url}
+              href={urls[key]}
               target="_blank"
               rel="noreferrer"
             >
-              Official research resources <ArrowUpRight size={17} />
+              {t("services.research.sourceCta")} <ArrowUpRight size={17} />
             </a>
           </aside>
         </div>

@@ -6,10 +6,7 @@ import {
   ArrowRight,
   Search,
   Download,
-  BookOpen,
-  CalendarDays,
   MapPin,
-  Check,
   ChevronDown,
   GraduationCap,
 } from "lucide-react";
@@ -17,12 +14,11 @@ import {
   programs,
   programPath,
   courses,
-  groups,
   committees,
   slugify,
 } from "@/lib/catalog";
 import { download } from "@/lib/demo";
-import { useDemo } from "./provider";
+import { useDemo, useI18n } from "./provider";
 import { Modal, Login } from "./shell";
 import { MarqueeRows } from "./marquee-rows";
 import { GalleryCarousel } from "./gallery-carousel";
@@ -31,6 +27,20 @@ import { PhotoChoreography } from "./photo-choreography";
 import { LegacyBody } from "./legacy-blocks";
 import { PageArt } from "./page-art";
 import { PAGE_ART } from "@/lib/page-art";
+import {
+  getLocalizedCampusMarquee,
+  getLocalizedCampusPhoto,
+  getLocalizedClubCategory,
+  getLocalizedCommittee,
+  getLocalizedCourse,
+  getLocalizedLegacyPage,
+  getLocalizedNews,
+  getLocalizedProgram,
+  getLocalizedStatus,
+  getLocalizedTender,
+  lookupRaw,
+} from "@/lib/i18n";
+
 export type Legacy = {
   slug: string;
   title: string;
@@ -39,21 +49,25 @@ export type Legacy = {
   images: string[];
   source: string;
 };
+
 export function PageHero({
   title,
-  kicker = "EXPLORE IIIT LUCKNOW",
+  kicker,
   description,
 }: {
   title: string;
   kicker?: string;
   description?: string;
 }) {
+  const { t } = useI18n();
+  const resolvedKicker = kicker || t("header.exploreKicker");
+  const cleanKicker = resolvedKicker.replace(/^EXPLORE\s+/i, "");
   return (
     <section className="page-hero">
       <div className="breadcrumb">
-        <Link href="/">Home</Link>
+        <Link href="/">{t("common.home")}</Link>
         <span>/</span>
-        {kicker.replaceAll("EXPLORE ", "")}
+        {cleanKicker}
       </div>
       <h1>
         <AnimatedWords text={title} />
@@ -62,75 +76,77 @@ export function PageHero({
     </section>
   );
 }
+
 export function ProgramBrowser({ code }: { code?: string }) {
   const [level, setLevel] = useState("All");
   const [q, setQ] = useState("");
-  const p = programs.find((p) => p.code === code);
+  const { lang, t } = useI18n();
+  const rawProgram = programs.find((p) => p.code === code);
+  const p = rawProgram ? getLocalizedProgram(rawProgram, lang) : undefined;
+  const qLower = q.toLowerCase();
+
   return (
     <>
       <PageHero
-        title={p ? `${p.degree} ${p.name}` : "Make your next move."}
-        kicker="ACADEMICS"
-        description={
-          p?.description ||
-          "From your first line of code to an original research contribution. Find the program that fits your curiosity."
-        }
+        title={p ? `${p.degree} ${p.name}` : t("academics.defaultTitle")}
+        kicker={t("academics.kicker")}
+        description={p?.description || t("academics.defaultDescription")}
       />
       <section className="section">
         {p ? (
           <>
             <div className="fact-grid">
               <div>
-                <span>Degree</span>
+                <span>{t("academics.degree")}</span>
                 <strong>{p.degree}</strong>
               </div>
               <div>
-                <span>Level</span>
-                <strong>{p.level}</strong>
+                <span>{t("academics.level")}</span>
+                <strong>{t(`common.levels.${p.level}`)}</strong>
               </div>
               <div>
-                <span>Duration</span>
+                <span>{t("academics.duration")}</span>
                 <strong>
                   {p.duration}
-                  {p.code === "phd" ? "+" : ""} years
+                  {p.code === "phd" ? "+" : ""} {t("common.yearsLower")}
                 </strong>
               </div>
               <div>
-                <span>Learning</span>
-                <strong>On campus</strong>
+                <span>{t("academics.learning")}</span>
+                <strong>{t("academics.onCampus")}</strong>
               </div>
             </div>
             <div className="two-col">
               <article>
-                <h2>A foundation for what’s next.</h2>
+                <h2>{t("academics.foundationTitle")}</h2>
                 <p>
-                  {p.description} Coursework, practical learning, and
-                  independent projects help you connect theory with real
-                  challenges.
+                  {p.description} {t("academics.foundationBody")}
                 </p>
-                <h3>Admission pathway</h3>
+                <h3>{t("academics.admissionPathway")}</h3>
                 <p>
                   {p.level === "Undergraduate"
-                    ? "Explore the JEE Main and JoSAA / CSAB counselling route."
+                    ? t("academics.pathwayUG")
                     : p.code === "mtech-cs"
-                      ? "Explore GATE and CCMT counselling."
-                      : "Consult the program’s admission notice for selection criteria and application dates."}{" "}
-                  Eligibility and dates must be checked against the official
-                  current notice.
+                      ? t("academics.pathwayMtech")
+                      : t("academics.pathwayOther")}{" "}
+                  {t("academics.eligibilityNote")}
                 </p>
                 <Link className="btn" href="/admissions">
-                  Admission guide <ArrowUpRight size={17} />
+                  {t("academics.admissionGuide")} <ArrowUpRight size={17} />
                 </Link>
               </article>
               <div className="panel">
-                <h3>Your academic resources</h3>
+                <h3>{t("academics.yourResources")}</h3>
                 {[
-                  ["Explore the curriculum", "/academics/course-structure"],
-                  ["Academic calendar", "/academics/calendar"],
-                  ["Fees & scholarships", "/academics/fees"],
-                  ["Meet the faculty", "/people/faculty"],
-                ].map(([n, p]) => (
-                  <Link className="list-link" key={p} href={p}>
+                  [
+                    t("academics.exploreCurriculum"),
+                    "/academics/course-structure",
+                  ],
+                  [t("academics.academicCalendar"), "/academics/calendar"],
+                  [t("academics.feesScholarships"), "/academics/fees"],
+                  [t("academics.meetFaculty"), "/people/faculty"],
+                ].map(([n, href]) => (
+                  <Link className="list-link" key={href} href={href}>
                     {n}
                     <ArrowRight size={17} />
                   </Link>
@@ -149,7 +165,7 @@ export function ProgramBrowser({ code }: { code?: string }) {
                       className={level === l ? "selected" : ""}
                       onClick={() => setLevel(l)}
                     >
-                      {l}
+                      {l === "All" ? t("common.all") : t(`common.levels.${l}`)}
                     </button>
                   ),
                 )}
@@ -157,8 +173,8 @@ export function ProgramBrowser({ code }: { code?: string }) {
               <label className="search-input">
                 <Search size={18} />
                 <input
-                  aria-label="Search programs"
-                  placeholder="Search programs"
+                  aria-label={t("academics.searchAria")}
+                  placeholder={t("academics.searchPlaceholder")}
                   value={q}
                   onChange={(e) => setQ(e.target.value)}
                 />
@@ -166,31 +182,38 @@ export function ProgramBrowser({ code }: { code?: string }) {
             </div>
             <div className="program-grid">
               {programs
-                .filter(
-                  (p) =>
-                    (level === "All" || p.level === level) &&
-                    `${p.name} ${p.degree}`
+                .filter((raw) => {
+                  const lp = getLocalizedProgram(raw, lang);
+                  return (
+                    (level === "All" || raw.level === level) &&
+                    `${raw.name} ${raw.degree} ${lp.name} ${lp.degree}`
                       .toLowerCase()
-                      .includes(q.toLowerCase()),
-                )
-                .map((p) => (
-                  <Link
-                    key={p.code}
-                    className="program-card"
-                    href={programPath(p)}
-                  >
-                    <div className="card-top">
-                      <GraduationCap />
-                      <ArrowUpRight />
-                    </div>
-                    <span className="eyebrow">
-                      {p.degree} · {p.duration} YEARS
-                    </span>
-                    <h3>{p.name}</h3>
-                    <p>{p.description}</p>
-                    <span className="text-link">Explore program →</span>
-                  </Link>
-                ))}
+                      .includes(qLower)
+                  );
+                })
+                .map((raw) => {
+                  const lp = getLocalizedProgram(raw, lang);
+                  return (
+                    <Link
+                      key={raw.code}
+                      className="program-card"
+                      href={programPath(raw)}
+                    >
+                      <div className="card-top">
+                        <GraduationCap />
+                        <ArrowUpRight />
+                      </div>
+                      <span className="eyebrow">
+                        {lp.degree} · {lp.duration} {t("common.years")}
+                      </span>
+                      <h3>{lp.name}</h3>
+                      <p>{lp.description}</p>
+                      <span className="text-link">
+                        {t("academics.exploreProgramArrow")}
+                      </span>
+                    </Link>
+                  );
+                })}
             </div>
           </>
         )}
@@ -198,29 +221,33 @@ export function ProgramBrowser({ code }: { code?: string }) {
     </>
   );
 }
+
 export function Curriculum() {
   const [program, setProgram] = useState("csai");
   const [semester, setSemester] = useState("3");
   const [q, setQ] = useState("");
   const [kind, setKind] = useState("All");
-  const [selected, setSelected] = useState<(typeof courses)[number] | null>(
-    null,
-  );
+  const [selectedCode, setSelectedCode] = useState<string | null>(null);
+  const { lang, t } = useI18n();
+
+  const rawSelected = courses.find((c) => c.code === selectedCode) || null;
+  const selected = rawSelected ? getLocalizedCourse(rawSelected, lang) : null;
+  const currentProgram = programs.find((p) => p.code === program)!;
+  const localizedCurrentProgram = getLocalizedProgram(currentProgram, lang);
+  const qLower = q.toLowerCase();
+
   return (
     <>
       <PageHero
-        title="Follow your curiosity."
-        kicker="COURSE EXPLORER"
-        description="Explore subjects, credits, prerequisites, and what you’ll learn each semester."
+        title={t("curriculum.title")}
+        kicker={t("curriculum.kicker")}
+        description={t("curriculum.description")}
       />
       <section className="section">
-        <div className="demo-note">
-          Sample curriculum · Course allocations and assessment policies will be
-          replaced with approved institutional data.
-        </div>
+        <div className="demo-note">{t("curriculum.demoNote")}</div>
         <div className="filter-bar">
           <label>
-            Program
+            {t("curriculum.programLabel")}
             <select
               value={program}
               onChange={(e) => {
@@ -228,130 +255,139 @@ export function Curriculum() {
                 setSemester("1");
               }}
             >
-              {programs.map((p) => (
-                <option key={p.code} value={p.code}>
-                  {p.degree} {p.name}
+              {programs.map((raw) => {
+                const lp = getLocalizedProgram(raw, lang);
+                return (
+                  <option key={raw.code} value={raw.code}>
+                    {lp.degree} {lp.name}
+                  </option>
+                );
+              })}
+            </select>
+          </label>
+          <label>
+            {t("curriculum.semesterLabel")}
+            <select
+              value={semester}
+              onChange={(e) => setSemester(e.target.value)}
+            >
+              {Array.from({ length: currentProgram.duration * 2 }, (_, i) => (
+                <option key={i} value={String(i + 1)}>
+                  {i + 1}
                 </option>
               ))}
             </select>
           </label>
           <label>
-            Semester
-            <select
-              value={semester}
-              onChange={(e) => setSemester(e.target.value)}
-            >
-              {Array.from(
-                {
-                  length:
-                    programs.find((p) => p.code === program)!.duration * 2,
-                },
-                (_, i) => (
-                  <option key={i}>{i + 1}</option>
-                ),
-              )}
-            </select>
-          </label>
-          <label>
-            Subject type
+            {t("curriculum.subjectTypeLabel")}
             <select value={kind} onChange={(e) => setKind(e.target.value)}>
               {["All", "Core", "Elective"].map((s) => (
-                <option key={s}>{s}</option>
+                <option key={s} value={s}>
+                  {t(`common.courseArea.${s}`)}
+                </option>
               ))}
             </select>
           </label>
           <label>
-            Find a subject
+            {t("curriculum.findSubjectLabel")}
             <input
-              placeholder="Name or course code"
+              placeholder={t("curriculum.findSubjectPlaceholder")}
               value={q}
               onChange={(e) => setQ(e.target.value)}
             />
           </label>
         </div>
         <div className="section-heading">
-          <h2>Semester {semester}</h2>
+          <h2>{t("curriculum.semesterHeading", { n: semester })}</h2>
           <button className="btn secondary" onClick={() => window.print()}>
-            <Download size={17} /> Print / save PDF
+            <Download size={17} /> {t("curriculum.printPdf")}
           </button>
         </div>
         <p className="muted">
-          Illustrative course set · 21 credits ·{" "}
-          {programs.find((p) => p.code === program)?.name}
+          {t("curriculum.illustrativeMeta", {
+            program: localizedCurrentProgram.name,
+          })}
         </p>
         <div className="table-wrap">
           <table>
             <thead>
               <tr>
-                <th>Course</th>
-                <th>Subject</th>
-                <th>Type</th>
-                <th>L–T–P</th>
-                <th>Credits</th>
-                <th>Details</th>
+                <th>{t("curriculum.colCourse")}</th>
+                <th>{t("curriculum.colSubject")}</th>
+                <th>{t("curriculum.colType")}</th>
+                <th>{t("curriculum.colLtp")}</th>
+                <th>{t("curriculum.colCredits")}</th>
+                <th>{t("curriculum.colDetails")}</th>
               </tr>
             </thead>
             <tbody>
               {courses
-                .filter(
-                  (c) =>
-                    (kind === "All" || c.area === kind) &&
-                    `${c.name} ${c.code}`
+                .filter((raw) => {
+                  const lc = getLocalizedCourse(raw, lang);
+                  return (
+                    (kind === "All" || raw.area === kind) &&
+                    `${raw.name} ${raw.code} ${lc.name}`
                       .toLowerCase()
-                      .includes(q.toLowerCase()),
-                )
-                .map((c) => (
-                  <tr key={c.code}>
-                    <td className="mono">{c.code}</td>
-                    <td>
-                      <strong>{c.name}</strong>
-                    </td>
-                    <td>
-                      <span className="badge">{c.area}</span>
-                    </td>
-                    <td>{c.ltp}</td>
-                    <td>{c.credits}</td>
-                    <td>
-                      <button
-                        className="text-link"
-                        onClick={() => setSelected(c)}
-                      >
-                        Syllabus <ArrowUpRight size={16} />
-                      </button>
-                    </td>
-                  </tr>
-                ))}
+                      .includes(qLower)
+                  );
+                })
+                .map((raw) => {
+                  const c = getLocalizedCourse(raw, lang);
+                  return (
+                    <tr key={c.code}>
+                      <td className="mono">{c.code}</td>
+                      <td>
+                        <strong>{c.name}</strong>
+                      </td>
+                      <td>
+                        <span className="badge">{c.areaLabel}</span>
+                      </td>
+                      <td>{c.ltp}</td>
+                      <td>{c.credits}</td>
+                      <td>
+                        <button
+                          className="text-link"
+                          onClick={() => setSelectedCode(c.code)}
+                        >
+                          {t("curriculum.syllabusBtn")}{" "}
+                          <ArrowUpRight size={16} />
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                })}
             </tbody>
           </table>
         </div>
         <Modal
-          title={selected?.name || "Subject details"}
+          title={selected?.name || t("curriculum.subjectDetailsFallback")}
           open={!!selected}
-          onOpenChange={(v) => !v && setSelected(null)}
+          onOpenChange={(v) => !v && setSelectedCode(null)}
         >
           {selected && (
             <>
               <span className="badge">
-                {selected.code} · {selected.credits} credits
+                {t("curriculum.badgeCredits", {
+                  code: selected.code,
+                  credits: selected.credits,
+                })}
               </span>
-              <h3>What you’ll learn</h3>
+              <h3>{t("curriculum.whatYouLearn")}</h3>
               <p>{selected.description}</p>
-              <h3>Prerequisites</h3>
+              <h3>{t("curriculum.prerequisites")}</h3>
               <p>{selected.prerequisite}</p>
-              <h3>Illustrative assessment</h3>
-              <p>
-                Continuous assessment 20% · Mid-semester 30% · End-semester 50%
-              </p>
+              <h3>{t("curriculum.assessmentHeading")}</h3>
+              <p>{t("curriculum.assessmentText")}</p>
               <button
                 className="btn secondary"
                 onClick={() =>
                   download(
                     `${selected.code}-syllabus.txt`,
-                    `${selected.name}\nDEMONSTRATION SYLLABUS\n${selected.description}\nPrerequisite: ${selected.prerequisite}`,
+                    `${selected.name}\n${t("curriculum.syllabusFileHeader")}\n${selected.description}\n${t("curriculum.syllabusFilePrereq")}: ${selected.prerequisite}`,
                   )
                 }
               >
-                <Download size={16} /> Download syllabus
+                <Download size={16} /> {t("curriculum.downloadSyllabus")}
               </button>
             </>
           )}
@@ -360,80 +396,50 @@ export function Curriculum() {
     </>
   );
 }
+
 export function Admissions() {
   const [tab, setTab] = useState("Undergraduate");
+  const { t } = useI18n();
   return (
     <>
       <PageHero
-        title="Your future starts here."
-        kicker="ADMISSIONS"
-        description="An ambitious community. A world of questions. A place to make your mark."
+        title={t("admissions.title")}
+        kicker={t("admissions.kicker")}
+        description={t("admissions.description")}
       />
       <section className="section">
         <div className="tabs">
-          {["Undergraduate", "Postgraduate", "Doctoral"].map((t) => (
+          {["Undergraduate", "Postgraduate", "Doctoral"].map((lvl) => (
             <button
-              className={tab === t ? "selected" : ""}
-              key={t}
-              onClick={() => setTab(t)}
+              className={tab === lvl ? "selected" : ""}
+              key={lvl}
+              onClick={() => setTab(lvl)}
             >
-              {t}
+              {t(`common.levels.${lvl}`)}
             </button>
           ))}
         </div>
         <div className="two-col">
           <div>
-            <h2>A clear path to IIITL.</h2>
-            {(tab === "Undergraduate"
-              ? [
-                  "Explore the four B.Tech programs",
-                  "Check JEE Main eligibility and results",
-                  "Register for JoSAA / CSAB counselling",
-                  "Complete seat acceptance and reporting",
-                ]
-              : tab === "Postgraduate"
-                ? [
-                    "Choose your postgraduate program",
-                    "Check program-specific eligibility",
-                    "Apply through CCMT or the institute notice",
-                    "Complete selection and admission formalities",
-                  ]
-                : [
-                    "Explore research areas and supervisors",
-                    "Read the doctoral admission notice",
-                    "Submit application and supporting documents",
-                    "Participate in the selection process",
-                  ]
-            ).map((s, i) => (
-              <div className="step" key={s}>
+            <h2>{t("admissions.clearPath")}</h2>
+            {[0, 1, 2, 3].map((i) => (
+              <div className="step" key={i}>
                 <b>0{i + 1}</b>
                 <div>
-                  <h3>{s}</h3>
-                  <p>
-                    {
-                      [
-                        "Choose the direction that matches your interests.",
-                        "Read the official notice for the current admission cycle.",
-                        "Keep required academic documents ready.",
-                        "Follow the instructions published by the admissions section.",
-                      ][i]
-                    }
-                  </p>
+                  <h3>{t(`admissions.steps.${tab}.${i}`)}</h3>
+                  <p>{t(`admissions.stepDescs.${i}`)}</p>
                 </div>
               </div>
             ))}
           </div>
           <aside className="panel">
-            <h3>Everything you need to begin.</h3>
-            <p>
-              Dates, fees, eligibility, and seat availability are governed by
-              the official admission notices.
-            </p>
+            <h3>{t("admissions.panelTitle")}</h3>
+            <p>{t("admissions.panelDesc")}</p>
             {[
-              ["Program catalog", "/academics"],
-              ["Fee structure", "/academics/fees"],
-              ["Scholarships", "/legacy/scholarships-offered"],
-              ["Contact admissions", "/contact"],
+              [t("admissions.programCatalog"), "/academics"],
+              [t("admissions.feeStructure"), "/academics/fees"],
+              [t("admissions.scholarships"), "/legacy/scholarships-offered"],
+              [t("admissions.contactAdmissions"), "/contact"],
             ].map(([n, p]) => (
               <Link className="list-link" key={p} href={p}>
                 {n}
@@ -452,74 +458,69 @@ export function Admissions() {
               target="_blank"
               rel="noreferrer"
             >
-              Official application information <ArrowUpRight size={17} />
+              {t("admissions.officialInfoCta")} <ArrowUpRight size={17} />
             </a>
           </aside>
         </div>
-        <h2>Questions before you apply?</h2>
-        {[
-          [
-            "How do I apply for a B.Tech program?",
-            "Undergraduate admissions follow the JEE Main and JoSAA / CSAB route. Consult the current counselling and institute notices.",
-          ],
-          [
-            "Can I visit the campus?",
-            "Contact the institute in advance to discuss visiting arrangements.",
-          ],
-          [
-            "Where can I find fees and financial support?",
-            "Visit Fees & Scholarships for the source documents and available scholarship information.",
-          ],
-        ].map(([q, a]) => (
-          <details key={q}>
+        <h2>{t("admissions.faqHeading")}</h2>
+        {[0, 1, 2].map((i) => (
+          <details key={i}>
             <summary>
-              {q}
+              {t(`admissions.faqs.${i}.q`)}
               <ChevronDown size={18} />
             </summary>
-            <p>{a}</p>
+            <p>{t(`admissions.faqs.${i}.a`)}</p>
           </details>
         ))}
       </section>
     </>
   );
 }
+
 export function Calendar() {
   const [month, setMonth] = useState(9);
+  const { lang, t } = useI18n();
   const events = [
-    {
-      date: "2026-09-14",
-      title: "Mid-semester examinations",
-      type: "Academic",
-    },
-    { date: "2026-10-02", title: "Gandhi Jayanti", type: "Holiday" },
-    { date: "2026-10-12", title: "Research seminar", type: "Research" },
-    {
-      date: "2026-11-23",
-      title: "End-semester examinations",
-      type: "Academic",
-    },
-    { date: "2026-12-21", title: "ANTIC 2026 conference", type: "Research" },
-  ];
+    { date: "2026-09-14", type: "Academic" },
+    { date: "2026-10-02", type: "Holiday" },
+    { date: "2026-10-12", type: "Research" },
+    { date: "2026-11-23", type: "Academic" },
+    { date: "2026-12-21", type: "Research" },
+  ].map((e) => ({
+    ...e,
+    title: t(`calendar.events.${e.date}`),
+    typeLabel: t(`calendar.eventTypes.${e.type}`),
+  }));
   const visible = events.filter((e) => +e.date.slice(5, 7) === month);
+  const weekdays = (lookupRaw(lang, "calendar.weekdays") as string[]) || [
+    "Sun",
+    "Mon",
+    "Tue",
+    "Wed",
+    "Thu",
+    "Fri",
+    "Sat",
+  ];
+
   return (
     <>
       <PageHero
-        title="Make room for what matters."
-        kicker="ACADEMIC CALENDAR"
-        description="Teaching, examinations, institute events, and important dates in one place."
+        title={t("calendar.title")}
+        kicker={t("calendar.kicker")}
+        description={t("calendar.description")}
       />
       <section className="section">
-        <div className="demo-note">
-          Illustrative calendar · Verify academic dates against the official
-          calendar before planning.
-        </div>
+        <div className="demo-note">{t("calendar.demoNote")}</div>
         <div className="filter-bar">
           <label>
-            Month
+            {t("calendar.monthLabel")}
             <select value={month} onChange={(e) => setMonth(+e.target.value)}>
               {Array.from({ length: 12 }, (_, i) => (
                 <option value={i + 1} key={i}>
-                  {new Date(2026, i).toLocaleString("en", { month: "long" })}{" "}
+                  {new Date(2026, i).toLocaleString(
+                    lang === "hi" ? "hi-IN" : "en",
+                    { month: "long" },
+                  )}{" "}
                   2026
                 </option>
               ))}
@@ -535,11 +536,11 @@ export function Calendar() {
               )
             }
           >
-            <Download size={16} /> Export month to calendar
+            <Download size={16} /> {t("calendar.exportIcs")}
           </button>
         </div>
         <div className="calendar-grid">
-          {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((d) => (
+          {weekdays.map((d) => (
             <b key={d}>{d}</b>
           ))}
           {Array.from(
@@ -556,46 +557,49 @@ export function Calendar() {
                 {visible
                   .filter((e) => +e.date.slice(8) === i + 1)
                   .map((e) => (
-                    <small key={e.title}>{e.title}</small>
+                    <small key={e.date}>{e.title}</small>
                   ))}
               </div>
             ),
           )}
         </div>
-        <h2>On the calendar</h2>
+        <h2>{t("calendar.onCalendar")}</h2>
         {visible.length ? (
           visible.map((e) => (
             <div className="list-link" key={e.date}>
               <span>
-                <span className="badge">{e.type}</span> {e.title}
+                <span className="badge">{e.typeLabel}</span> {e.title}
               </span>
               <time>{e.date}</time>
             </div>
           ))
         ) : (
-          <p>No events in this demo month.</p>
+          <p>{t("calendar.noEvents")}</p>
         )}
       </section>
     </>
   );
 }
+
 export function Tenders() {
   const { data } = useDemo();
+  const { lang, t } = useI18n();
   const [filter, setFilter] = useState("All");
   const [q, setQ] = useState("");
   const [selected, setSelected] = useState<string | null>(null);
-  const tender = data.tenders.find((t) => t.id === selected);
+  const rawTender = data.tenders.find((item) => item.id === selected);
+  const tender = rawTender ? getLocalizedTender(rawTender, lang) : undefined;
+  const qLower = q.toLowerCase();
+
   return (
     <>
       <PageHero
-        title="Opportunities to build together."
-        kicker="TENDERS & PROCUREMENT"
-        description="Procurement notices, bid timelines, and corrigenda, organised in one place."
+        title={t("tenders.title")}
+        kicker={t("tenders.kicker")}
+        description={t("tenders.description")}
       />
       <section className="section">
-        <div className="demo-note">
-          Demonstration tender records · Not invitations to bid.
-        </div>
+        <div className="demo-note">{t("tenders.demoNote")}</div>
         <div className="filter-bar">
           <div className="tabs">
             {["All", "Active", "Extended", "Archived", "Corrigenda"].map(
@@ -605,7 +609,7 @@ export function Tenders() {
                   key={s}
                   onClick={() => setFilter(s)}
                 >
-                  {s}
+                  {s === "All" ? t("common.all") : getLocalizedStatus(s, lang)}
                 </button>
               ),
             )}
@@ -613,58 +617,66 @@ export function Tenders() {
           <label className="search-input">
             <Search size={16} />
             <input
-              placeholder="Search tenders"
-              aria-label="Search tenders"
+              placeholder={t("tenders.searchPlaceholder")}
+              aria-label={t("tenders.searchAria")}
               value={q}
               onChange={(e) => setQ(e.target.value)}
             />
           </label>
         </div>
         {data.tenders
-          .filter(
-            (t) =>
+          .filter((raw) => {
+            const lt = getLocalizedTender(raw, lang);
+            return (
               (filter === "All" ||
                 (filter === "Corrigenda"
-                  ? !!t.corrigenda
-                  : t.status === filter)) &&
-              `${t.title} ${t.id}`.toLowerCase().includes(q.toLowerCase()),
-          )
-          .map((t) => (
-            <button
-              className="tender-card"
-              key={t.id}
-              onClick={() => setSelected(t.id)}
-            >
-              <div>
-                <span className="mono">{t.id}</span>
-                <h3>{t.title}</h3>
-                <span>
-                  Closing {t.closing} ·{" "}
-                  {Math.max(
-                    0,
-                    Math.ceil(
-                      (new Date(t.closing + "T23:59:59+05:30").getTime() -
-                        Date.now()) /
-                        86400000,
-                    ),
-                  )}{" "}
-                  days remaining
+                  ? !!raw.corrigenda
+                  : raw.status === filter)) &&
+              `${raw.title} ${raw.id} ${lt.title}`
+                .toLowerCase()
+                .includes(qLower)
+            );
+          })
+          .map((raw) => {
+            const item = getLocalizedTender(raw, lang);
+            const days = Math.max(
+              0,
+              Math.ceil(
+                (new Date(item.closing + "T23:59:59+05:30").getTime() -
+                  Date.now()) /
+                  86400000,
+              ),
+            );
+            return (
+              <button
+                className="tender-card"
+                key={item.id}
+                onClick={() => setSelected(item.id)}
+              >
+                <div>
+                  <span className="mono">{item.id}</span>
+                  <h3>{item.title}</h3>
+                  <span>
+                    {t("tenders.closingMeta", { date: item.closing, days })}
+                  </span>
+                </div>
+                <span className="badge green">
+                  {getLocalizedStatus(item.status, lang)}
                 </span>
-              </div>
-              <span className="badge green">{t.status}</span>
-              <ArrowUpRight />
-            </button>
-          ))}
+                <ArrowUpRight />
+              </button>
+            );
+          })}
         <a
           className="text-link"
           href="https://gem.gov.in/"
           target="_blank"
           rel="noreferrer"
         >
-          Government e-Marketplace <ArrowUpRight size={17} />
+          {t("tenders.gemLink")} <ArrowUpRight size={17} />
         </a>
         <Modal
-          title={tender?.title || "Tender"}
+          title={tender?.title || t("tenders.modalFallback")}
           open={!!tender}
           onOpenChange={(v) => !v && setSelected(null)}
         >
@@ -672,10 +684,10 @@ export function Tenders() {
             <>
               <span className="badge">{tender.id}</span>
               <p>{tender.description}</p>
-              <p>Closing date: {tender.closing}</p>
+              <p>{t("tenders.closingDateLabel", { date: tender.closing })}</p>
               {tender.corrigenda && (
                 <div className="demo-note">
-                  <strong>Corrigendum</strong>
+                  <strong>{t("tenders.corrigendum")}</strong>
                   <p>{tender.corrigenda}</p>
                 </div>
               )}
@@ -684,11 +696,11 @@ export function Tenders() {
                 onClick={() =>
                   download(
                     `${tender.id.replaceAll("/", "-")}.txt`,
-                    `DEMONSTRATION ONLY\n${tender.title}\n${tender.description}\nClosing: ${tender.closing}\n${tender.corrigenda}`,
+                    `${t("tenders.downloadHeader")}\n${tender.title}\n${tender.description}\n${t("tenders.closingDateLabel", { date: tender.closing })}\n${tender.corrigenda}`,
                   )
                 }
               >
-                <Download size={16} /> Download demo notice
+                <Download size={16} /> {t("tenders.downloadNotice")}
               </button>
             </>
           )}
@@ -697,9 +709,17 @@ export function Tenders() {
     </>
   );
 }
+
 export function ContactForm({ grievance = false }: { grievance?: boolean }) {
   const { update, toast } = useDemo();
+  const { lang, t } = useI18n();
   const [done, setDone] = useState("");
+  const topics =
+    (lookupRaw(
+      lang,
+      grievance ? "contact.grievanceTopics" : "contact.enquiryTopics",
+    ) as string[]) || [];
+
   return (
     <form
       className="panel"
@@ -723,75 +743,69 @@ export function ContactForm({ grievance = false }: { grievance?: boolean }) {
           "Demo request created",
         );
         setDone(id);
-        toast("Request saved in this browser. No message was sent.");
+        toast(t("contact.savedToast"));
         e.currentTarget.reset();
       }}
     >
-      <h3>{grievance ? "Submit a grievance" : "Let’s connect."}</h3>
-      <p className="muted">
-        Demo form: your request stays in this browser and is not sent to the
-        institute.
-      </p>
+      <h3>
+        {grievance
+          ? t("contact.formGrievanceTitle")
+          : t("contact.formConnectTitle")}
+      </h3>
+      <p className="muted">{t("contact.formNote")}</p>
       {!grievance && (
         <label>
-          Your name
+          {t("contact.yourName")}
           <input name="name" required />
         </label>
       )}
       <label>
-        Email {grievance ? "(optional for anonymous requests)" : ""}
+        {t("contact.email")} {grievance ? t("contact.emailOptional") : ""}
         <input name="email" type="email" required={!grievance} />
       </label>
       <label>
-        Regarding
+        {t("contact.regarding")}
         <select name="topic">
-          {(grievance
-            ? ["Student grievance", "Anti-ragging", "Internal complaints"]
-            : [
-                "Admissions",
-                "Industry collaboration",
-                "Research collaboration",
-                "International collaboration",
-                "Press & media",
-              ]
-          ).map((t) => (
-            <option key={t}>{t}</option>
+          {topics.map((topic) => (
+            <option key={topic}>{topic}</option>
           ))}
         </select>
       </label>
       <label>
-        Your message
+        {t("contact.yourMessage")}
         <textarea name="message" rows={5} required minLength={10} />
       </label>
       <button className="btn">
-        Save demo request <ArrowRight size={16} />
+        {t("contact.submitBtn")} <ArrowRight size={16} />
       </button>
       {done && (
         <p role="status" className="success">
-          Saved locally. Tracking ID: {done}
+          {t("contact.savedStatus", { id: done })}
         </p>
       )}
     </form>
   );
 }
+
 export function Contact() {
+  const { t } = useI18n();
   return (
     <>
       <PageHero
-        title="Good conversations start here."
-        kicker="CONTACT & VISIT"
-        description="Find us in Lucknow. Connect with the people who can help."
+        title={t("contact.title")}
+        kicker={t("contact.kicker")}
+        description={t("contact.description")}
       />
       <section className="section two-col">
         <div>
           <MapPin size={32} />
-          <h2>Come find your perspective.</h2>
+          <h2>{t("contact.heading")}</h2>
           <p>
-            Indian Institute of Information Technology, Lucknow
+            {t("contact.address1")}
             <br />
-            Chak Ganjaria, C. G. City
+            {t("contact.address2")}
             <br />
-            Lucknow, Uttar Pradesh 226002, India
+            {t("contact.address3")}
           </p>
           <a
             className="btn secondary"
@@ -799,16 +813,16 @@ export function Contact() {
             target="_blank"
             rel="noreferrer"
           >
-            Open directions <ArrowUpRight size={18} />
+            {t("contact.openDirections")} <ArrowUpRight size={18} />
           </a>
           <div className="contact-photo">
             <img
               src="/assets/images/homepage/institute-pic-f.jpg"
-              alt="IIIT Lucknow academic building"
+              alt={t("contact.buildingAlt")}
             />
           </div>
           <Link className="text-link" href="/legacy/reach-us">
-            Official contact directory <ArrowRight size={16} />
+            {t("contact.directoryLink")} <ArrowRight size={16} />
           </Link>
         </div>
         <ContactForm />
@@ -816,70 +830,73 @@ export function Contact() {
     </>
   );
 }
+
 export function LegacyPage({
   page,
   title,
+  isNirf = false,
 }: {
   page: Legacy | null;
   title: string;
+  isNirf?: boolean;
 }) {
-  // Per-page artwork from lib/page-art.ts. These pages carried a single
-  // generic "NEW" starburst between them, which said nothing about the page;
-  // the map gives each one a relevant, licence-free illustration instead.
+  const { lang, t } = useI18n();
+  const localizedPage = page ? getLocalizedLegacyPage(page, lang) : null;
+  const resolvedTitle = isNirf
+    ? t("legacy.nirfTitle")
+    : localizedPage?.title || title;
   const art = page ? PAGE_ART[page.slug as keyof typeof PAGE_ART] : undefined;
 
   return (
     <>
-      <PageHero title={page?.title || title} kicker="INSTITUTE INFORMATION" />
+      <PageHero title={resolvedTitle} kicker={t("legacy.kicker")} />
       <section className="section">
         <div className="legacy-layout">
           <article className="prose">
             {art ? (
-              // Inline so the artwork inherits the brand blue: the SVGs use
-              // currentColor, which an <img> src cannot resolve.
               <PageArt name={art} />
             ) : (
-              page?.images[0] && (
+              localizedPage?.images[0] && (
                 <img
                   className="legacy-image"
-                  src={page.images[0]}
+                  src={localizedPage.images[0]}
                   alt=""
                   aria-hidden="true"
                   loading="lazy"
                 />
               )
             )}
-            {page?.text ? (
-              <LegacyBody text={page.text} />
+            {localizedPage?.text ? (
+              <LegacyBody text={localizedPage.text} />
             ) : (
               <>
-                <h2>{title}</h2>
+                <h2>{resolvedTitle}</h2>
                 <p>
-                  This section brings together the institute’s information and
-                  resources for {title.toLowerCase()}.
+                  {t("legacy.fallbackBody", {
+                    title:
+                      lang === "hi"
+                        ? resolvedTitle
+                        : resolvedTitle.toLowerCase(),
+                  })}
                 </p>
-                <div className="demo-note">
-                  Approved content and documents for this section are pending
-                  institutional review. No official records have been invented
-                  for this preview.
-                </div>
+                <div className="demo-note">{t("legacy.pendingNote")}</div>
               </>
             )}
-            {page && (
+            {localizedPage && (
               <a
                 className="text-link"
-                href={page.source}
+                href={localizedPage.source}
                 target="_blank"
                 rel="noreferrer"
               >
-                View original institute page <ArrowUpRight size={17} />
+                {t("legacy.viewOriginal")} <ArrowUpRight size={17} />
               </a>
             )}
           </article>
           <aside className="panel">
-            <h3>Resources & documents</h3>
-            {page?.links.length ? (
-              page.links.map((l, i) => (
+            <h3>{t("legacy.resourcesHeading")}</h3>
+            {localizedPage?.links.length ? (
+              localizedPage.links.map((l, i) => (
                 <a
                   className="list-link"
                   key={i}
@@ -894,17 +911,14 @@ export function LegacyPage({
             ) : (
               <>
                 <Link className="list-link" href="/forms">
-                  Forms & downloads <ArrowUpRight size={16} />
+                  {t("legacy.formsDownloads")} <ArrowUpRight size={16} />
                 </Link>
                 <Link className="list-link" href="/contact">
-                  Contact the institute <ArrowUpRight size={16} />
+                  {t("legacy.contactInstitute")} <ArrowUpRight size={16} />
                 </Link>
               </>
             )}
-            <p className="muted small">
-              Legacy source documents open on the original host. Their
-              availability and currency require verification.
-            </p>
+            <p className="muted small">{t("legacy.sourceDisclaimer")}</p>
           </aside>
         </div>
         {/ICC|SGRC|Ragging|grievance/i.test(title) && <ContactForm grievance />}
@@ -912,6 +926,7 @@ export function LegacyPage({
     </>
   );
 }
+
 export function NewsPage({
   items,
 }: {
@@ -924,64 +939,121 @@ export function NewsPage({
   }[];
 }) {
   const { data } = useDemo();
+  const { lang, t } = useI18n();
   const [q, setQ] = useState("");
   const [limit, setLimit] = useState(12);
-  const matches = items.filter((n) =>
-    n.title.toLowerCase().includes(q.toLowerCase()),
-  );
+  const qLower = q.toLowerCase();
+  const matches = items
+    .map((raw) => ({ raw, localized: getLocalizedNews(raw, lang) }))
+    .filter(
+      ({ raw, localized }) =>
+        raw.title.toLowerCase().includes(qLower) ||
+        localized.title.toLowerCase().includes(qLower),
+    );
+
   return (
     <>
-      <PageHero
-        title="The latest from our community."
-        kicker="NEWS & ANNOUNCEMENTS"
-      />
+      <PageHero title={t("news.title")} kicker={t("news.kicker")} />
       <section className="section">
         <label className="search-input">
           <Search size={18} />
           <input
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            aria-label="Search notices"
-            placeholder="Search notices and events"
+            aria-label={t("news.searchAria")}
+            placeholder={t("news.searchPlaceholder")}
           />
         </label>
         {data.notices.map((n, i) => (
           <article className="tender-card" key={i}>
             <div>
-              <span className="badge">Demo publication</span>
+              <span className="badge">{t("news.demoPublication")}</span>
               <h3>{n.title}</h3>
               <p>{n.body}</p>
             </div>
           </article>
         ))}
         <div className="news-grid">
-          {matches.slice(0, limit).map((n) => (
+          {matches.slice(0, limit).map(({ localized: n }) => (
             <Link href={`/news/${n.slug}`} className="news-card" key={n.slug}>
               <time>{n.date}</time>
               <h3>{n.title}</h3>
               <span className="text-link">
-                Read notice <ArrowUpRight size={17} />
+                {t("news.readNotice")} <ArrowUpRight size={17} />
               </span>
             </Link>
           ))}
         </div>
         {matches.length === 0 && (
-          <p className="empty-state">
-            No matching announcements. Try a broader search.
-          </p>
+          <p className="empty-state">{t("news.noMatches")}</p>
         )}
         {matches.length > limit && (
           <button
             className="btn secondary"
             onClick={() => setLimit((n) => n + 12)}
           >
-            Show more announcements ({matches.length - limit} remaining)
+            {t("news.showMore", { count: matches.length - limit })}
           </button>
         )}
       </section>
     </>
   );
 }
+
+export function NewsDetail({
+  item,
+}: {
+  item: {
+    title: string;
+    slug: string;
+    date: string;
+    text: string;
+    source: string;
+  };
+}) {
+  const { lang, t } = useI18n();
+  const n = getLocalizedNews(item, lang);
+  return (
+    <>
+      <PageHero
+        title={n.title}
+        kicker={t("news.kicker")}
+        description={n.date}
+      />
+      <article className="section prose">
+        <p>{n.text || t("news.detailFallback")}</p>
+        <a
+          className="btn secondary"
+          href={n.source}
+          target="_blank"
+          rel="noreferrer"
+        >
+          {t("news.officialNoticeCta")}
+        </a>
+      </article>
+    </>
+  );
+}
+
+export function DemoAbout() {
+  const { t } = useI18n();
+  return (
+    <>
+      <PageHero title={t("demoAbout.title")} kicker={t("demoAbout.kicker")} />
+      <article className="section prose">
+        <h2>{t("demoAbout.heading")}</h2>
+        <p>{t("demoAbout.p1")}</p>
+        <p>{t("demoAbout.p2")}</p>
+        <h3>{t("demoAbout.subHeading")}</h3>
+        <p>{t("demoAbout.p3")}</p>
+        <Link href="/" className="text-link">
+          {t("demoAbout.exploreLink")}
+        </Link>
+      </article>
+    </>
+  );
+}
+
 const CAMPUS_MARQUEE = [
   {
     kicker: "Clubs",
@@ -1022,9 +1094,10 @@ const CAMPUS_MARQUEE = [
 ];
 
 function CampusChoreography() {
+  const { t } = useI18n();
   return (
     <PhotoChoreography
-      label="Moments across campus"
+      label={t("campus.choreoLabel")}
       images={{
         topLeft: "/assets/images/girls_hostel_galary_2.jpg",
         topRight: "/assets/images/homepage/institute-pic-f.jpg",
@@ -1088,21 +1161,24 @@ const CAMPUS_PHOTOS = [
 
 function CampusCoverflow() {
   const [open, setOpen] = useState<{ src: string; alt: string } | null>(null);
+  const { lang, t } = useI18n();
+  const slides = CAMPUS_PHOTOS.map((photo) =>
+    getLocalizedCampusPhoto(photo, lang),
+  );
   return (
     <div className="marquee-wrap">
       <h2>
-        Moments worth <em>staying for.</em>
+        {t("campus.coverflowHeadingPre")}{" "}
+        <em>{t("campus.coverflowHeadingAccent")}</em>
       </h2>
       <GalleryCarousel
-        slides={CAMPUS_PHOTOS}
-        // Upstream is manual; this one turns on its own and stops the moment
-        // anyone hovers, focuses, drags or tabs away.
+        slides={slides}
         autoRotate={3000}
-        label="Campus moments"
+        label={t("campus.coverflowLabel")}
         onSelect={(slide) => setOpen({ src: slide.src, alt: slide.alt })}
       />
       <Modal
-        title={open?.alt || "Campus photograph"}
+        title={open?.alt || t("campus.photoModalFallback")}
         open={!!open}
         onOpenChange={(v) => !v && setOpen(null)}
       >
@@ -1115,146 +1191,76 @@ function CampusCoverflow() {
 }
 
 function CampusMarquee() {
+  const { lang, t } = useI18n();
+  const cards = CAMPUS_MARQUEE.map((card) =>
+    getLocalizedCampusMarquee(card, lang),
+  );
   return (
     <div className="marquee-wrap">
       <h2>
-        There is more to <em>the routine.</em>
+        {t("campus.marqueeHeadingPre")}{" "}
+        <em>{t("campus.marqueeHeadingAccent")}</em>
       </h2>
-      <MarqueeRows cards={CAMPUS_MARQUEE} />
+      <MarqueeRows cards={cards} />
     </div>
   );
 }
 
 export function Landing({ type }: { type: string }) {
-  const isCampus = type === "campus-life";
-  const isResearch = type === "research";
-  const isGovern = type === "governance";
-  const title = isCampus
-    ? "This is where you belong."
-    : isResearch
-      ? "Ask bigger questions."
-      : isGovern
-        ? "Built on responsibility."
-        : type === "placements"
-          ? "Built here. Bound for everywhere."
-          : type === "careers"
-            ? "Help shape what comes next."
-            : "A community of curious minds.";
+  const { t } = useI18n();
   return (
     <>
       <PageHero
-        title={title}
-        kicker={type.toUpperCase().replaceAll("-", " ")}
+        title={t(`landing.titles.${type}`)}
+        kicker={t(`landing.kickers.${type}`)}
       />
       <LandingBody type={type} />
     </>
   );
 }
 
-/**
- * The body of a section landing page, minus its page header.
- *
- * Split out of `Landing` so the homepage can show the identical campus-life
- * content without stacking a second <PageHero> under its own.
- */
-/**
- * The body of a section landing page, minus its page header.
- *
- * Split out of `Landing` so the homepage can show the identical campus-life
- * content without stacking a second <PageHero> under its own.
- */
 export function LandingBody({ type }: { type: string }) {
+  const { lang, t } = useI18n();
   const isCampus = type === "campus-life";
   const isResearch = type === "research";
   const isGovern = type === "governance";
 
-  const cards = isCampus
-    ? [
-        [
-          "Clubs & societies",
-          "Find your people in technical, cultural, literary, and sports communities.",
-          "/campus-life/clubs",
-        ],
-        [
-          "Hostels & mess",
-          "Your home on campus, everyday meals, and support.",
-          "/campus-life/hostels",
-        ],
-        [
-          "Counselling & wellbeing",
-          "Space to talk, listen, and look after yourself.",
-          "/campus-life/counselling",
-        ],
-        [
-          "Campus gallery",
-          "A glimpse of the moments that make us.",
-          "/campus-life/gallery",
-        ],
-      ]
-    : isResearch
-      ? [
-          [
-            "CDSAI",
-            "Data science and artificial intelligence research.",
-            "/research/cdsai",
-          ],
-          [
-            "WCARL",
-            "Wireless communication and advanced research.",
-            "/research/wcarl",
-          ],
-          [
-            "CREATE",
-            "Incubation, entrepreneurship, and ideas in action.",
-            "/research/create",
-          ],
-          [
-            "Publications",
-            "Explore the work of our faculty and researchers.",
-            "/research/publications",
-          ],
-        ]
-      : isGovern
-        ? committees.map((c) => [
-            c,
-            "Institutional leadership, responsibilities, and source documents.",
-            `/governance/${slugify(c)}`,
-          ])
-        : type === "careers"
-          ? [
-              [
-                "Faculty positions",
-                "Teaching and research opportunities.",
-                "/legacy/faculty-positions",
-              ],
-              [
-                "Non-teaching positions",
-                "Support our academic community.",
-                "/legacy/advertisement-for-non-teaching",
-              ],
-              [
-                "Project opportunities",
-                "Contribute to funded research.",
-                "/legacy/project-vacancy",
-              ],
-            ]
-          : [
-              [
-                "Meet our faculty",
-                "Research interests and academic profiles.",
-                "/people/faculty",
-              ],
-              [
-                "Explore programs",
-                "Computing, business, and allied disciplines.",
-                "/academics",
-              ],
-              [
-                "Industry collaboration",
-                "Connect with the institute.",
-                "/contact",
-              ],
-            ];
+  const hrefsByType: Record<string, string[]> = {
+    "campus-life": [
+      "/campus-life/clubs",
+      "/campus-life/hostels",
+      "/campus-life/counselling",
+      "/campus-life/gallery",
+    ],
+    research: [
+      "/research/cdsai",
+      "/research/wcarl",
+      "/research/create",
+      "/research/publications",
+    ],
+    careers: [
+      "/legacy/faculty-positions",
+      "/legacy/advertisement-for-non-teaching",
+      "/legacy/project-vacancy",
+    ],
+    about: ["/people/faculty", "/academics", "/contact"],
+  };
+
+  const cards: [string, string, string][] = isGovern
+    ? committees.map((c) => [
+        getLocalizedCommittee(c, lang),
+        t("landing.committeeCardDesc"),
+        `/governance/${slugify(c)}`,
+      ])
+    : (hrefsByType[type] || hrefsByType.about).map((href, idx) => {
+        const cardKey = type in hrefsByType ? type : "about";
+        return [
+          t(`landing.cards.${cardKey}.${idx}.title`),
+          t(`landing.cards.${cardKey}.${idx}.desc`),
+          href,
+        ];
+      });
+
   return (
     <>
       <section className="section">
@@ -1262,7 +1268,7 @@ export function LandingBody({ type }: { type: string }) {
           <img
             className="wide-photo"
             src="/assets/images/convocation-pics.jpg"
-            alt="An institutional celebration at IIIT Lucknow"
+            alt={t("campus.widePhotoAlt")}
           />
         )}
         {isCampus && <CampusCoverflow />}
@@ -1271,29 +1277,22 @@ export function LandingBody({ type }: { type: string }) {
         {type === "placements" && (
           <div className="two-col">
             <div>
-              <h2>Connect talent with opportunity.</h2>
-              <p>
-                Explore recruitment opportunities, connect with the placement
-                team, and discover the programs that prepare our students for
-                industry.
-              </p>
+              <h2>{t("landing.placementsHeading")}</h2>
+              <p>{t("landing.placementsBody")}</p>
               <a
                 className="btn"
                 href="https://placements.iiitl.ac.in/"
                 target="_blank"
                 rel="noreferrer"
               >
-                Official placement portal <ArrowUpRight size={17} />
+                {t("landing.placementsPortalCta")} <ArrowUpRight size={17} />
               </a>
             </div>
             <div className="panel">
-              <h3>For recruiters</h3>
-              <p>
-                Discuss campus hiring, internships, and industry partnerships
-                with the institute.
-              </p>
+              <h3>{t("landing.forRecruiters")}</h3>
+              <p>{t("landing.forRecruitersBody")}</p>
               <Link href="/contact" className="text-link">
-                Contact industry relations →
+                {t("landing.contactIndustry")}
               </Link>
             </div>
           </div>
@@ -1311,7 +1310,9 @@ export function LandingBody({ type }: { type: string }) {
     </>
   );
 }
+
 export function Clubs({ club }: { club?: string }) {
+  const { lang, t } = useI18n();
   const clubs = [
     ["Axios", "Technical community", "axios"],
     ["Zephyr", "Dance society", "zephyr"],
@@ -1328,39 +1329,38 @@ export function Clubs({ club }: { club?: string }) {
       <PageHero
         title={
           club
-            ? clubs.find((c) => c[2] === club)?.[0] || "Campus community"
-            : "Find your kind of people."
+            ? clubs.find((c) => c[2] === club)?.[0] || t("clubs.fallbackClub")
+            : t("clubs.defaultTitle")
         }
-        kicker="CLUBS & SOCIETIES"
-        description="Build something. Take the stage. Start a conversation. There’s a community for your curiosity."
+        kicker={t("clubs.kicker")}
+        description={t("clubs.description")}
       />
       <section className="section resource-grid">
         {clubs
           .filter((c) => !club || c[2] === club)
           .map(([n, d, s]) => (
             <div className="resource-card" key={s}>
-              <span className="eyebrow">{d}</span>
+              <span className="eyebrow">
+                {getLocalizedClubCategory(s, d, lang)}
+              </span>
               <h2>{n}</h2>
-              <p>
-                A place to learn together, share your work, and participate in
-                campus activities.
-              </p>
+              <p>{t("clubs.cardDesc")}</p>
               {club ? (
                 <>
                   <Link className="text-link" href="/news">
-                    Find events →
+                    {t("clubs.findEvents")}
                   </Link>
                   <Login
                     trigger={
                       <button className="btn secondary">
-                        Explore as a student
+                        {t("clubs.exploreStudent")}
                       </button>
                     }
                   />
                 </>
               ) : (
                 <Link className="text-link" href={`/campus-life/clubs/${s}`}>
-                  Explore community <ArrowUpRight size={16} />
+                  {t("clubs.exploreCommunity")} <ArrowUpRight size={16} />
                 </Link>
               )}
             </div>
@@ -1369,34 +1369,52 @@ export function Clubs({ club }: { club?: string }) {
     </>
   );
 }
+
 export function Directory({
   pages,
 }: {
   pages: { title: string; slug: string }[];
 }) {
   const [q, setQ] = useState("");
+  const { lang, t } = useI18n();
+  const qLower = q.toLowerCase();
+
   return (
     <>
-      <PageHero title="Everything, in one place." kicker="SITE DIRECTORY" />
+      <PageHero title={t("directory.title")} kicker={t("directory.kicker")} />
       <section className="section">
         <label className="search-input">
           <Search size={18} />
           <input
-            placeholder="Search all institute pages"
+            placeholder={t("directory.searchPlaceholder")}
             value={q}
             onChange={(e) => setQ(e.target.value)}
           />
         </label>
         <div className="resource-grid">
           {pages
-            .filter((p) => p.title.toLowerCase().includes(q.toLowerCase()))
+            .map((p) => ({
+              ...p,
+              localizedTitle:
+                lang === "hi"
+                  ? getLocalizedLegacyPage(
+                      { slug: p.slug, title: p.title, text: "" },
+                      lang,
+                    ).title
+                  : p.title,
+            }))
+            .filter(
+              (p) =>
+                p.title.toLowerCase().includes(qLower) ||
+                p.localizedTitle.toLowerCase().includes(qLower),
+            )
             .map((p) => (
               <Link
                 className="list-link"
                 key={p.slug}
                 href={`/legacy/${p.slug}`}
               >
-                {p.title}
+                {p.localizedTitle}
                 <ArrowUpRight size={15} />
               </Link>
             ))}

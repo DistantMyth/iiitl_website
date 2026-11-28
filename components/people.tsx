@@ -5,6 +5,9 @@ import { Search, ArrowUpRight, Mail, UserRound } from "lucide-react";
 import { PageHero } from "./public-pages";
 import faculty from "@/lib/faculty.json";
 import { FacultyCarousel, type FacultySlide } from "./faculty-carousel";
+import { useI18n } from "./provider";
+import { getLocalizedFaculty, getLocalizedFacultyHighlight } from "@/lib/i18n";
+
 /* Highlights for the carousel, drawn from real directory entries. */
 const FACULTY_HIGHLIGHTS: FacultySlide[] = [
   {
@@ -52,16 +55,32 @@ const FACULTY_HIGHLIGHTS: FacultySlide[] = [
 export function People({ slug }: { slug?: string }) {
   const [q, setQ] = useState("");
   const [filter, setFilter] = useState("All");
-  const selected = faculty.find((f) => f.slug === slug);
+  const { lang, t } = useI18n();
+  const rawSelected = faculty.find((f) => f.slug === slug);
+  const selected = rawSelected
+    ? getLocalizedFaculty(rawSelected, lang)
+    : undefined;
+  const highlights = FACULTY_HIGHLIGHTS.map((s) =>
+    getLocalizedFacultyHighlight(s, lang),
+  );
+  const qLower = q.toLowerCase();
+
+  const filteredFaculty = faculty.filter((f) => {
+    const lf = getLocalizedFaculty(f, lang);
+    const matchesSearch =
+      `${f.name} ${f.qualification} ${f.description} ${lf.qualification} ${lf.description}`
+        .toLowerCase()
+        .includes(qLower);
+    const matchesFilter = filter === "All" || f.description.includes(filter);
+    return matchesSearch && matchesFilter;
+  });
+
   return (
     <>
       <PageHero
-        title={selected?.name || "Meet the minds behind the ideas."}
-        kicker="FACULTY & RESEARCHERS"
-        description={
-          selected?.qualification ||
-          "Teachers, researchers, and mentors. Discover the people who make learning at IIIT Lucknow possible."
-        }
+        title={selected?.name || t("people.defaultTitle")}
+        kicker={t("people.kicker")}
+        description={selected?.qualification || t("people.defaultDesc")}
       />
       <section className="section">
         {selected ? (
@@ -87,18 +106,15 @@ export function People({ slug }: { slug?: string }) {
               )}
             </div>
             <aside className="panel">
-              <h3>Academic profile</h3>
-              <p>
-                Explore the original profile for research interests,
-                publications, teaching, and collaboration details.
-              </p>
+              <h3>{t("people.academicProfile")}</h3>
+              <p>{t("people.profileDesc")}</p>
               <a
                 className="btn"
                 href={selected.source}
                 target="_blank"
                 rel="noreferrer"
               >
-                Full official profile <ArrowUpRight size={17} />
+                {t("people.fullProfile")} <ArrowUpRight size={17} />
               </a>
               <a
                 className="list-link"
@@ -106,32 +122,29 @@ export function People({ slug }: { slug?: string }) {
                 target="_blank"
                 rel="noreferrer"
               >
-                Institutional research information <ArrowUpRight size={17} />
+                {t("people.irinsLink")} <ArrowUpRight size={17} />
               </a>
               <Link className="list-link" href="/research">
-                Explore research centres <ArrowUpRight size={17} />
+                {t("people.researchCentres")} <ArrowUpRight size={17} />
               </Link>
-              <p className="muted small">
-                Directory data comes from the supplied official website snapshot
-                and requires approval before launch.
-              </p>
+              <p className="muted small">{t("people.directoryNote")}</p>
             </aside>
           </div>
         ) : (
           <>
-            <FacultyCarousel items={FACULTY_HIGHLIGHTS} />
+            <FacultyCarousel items={highlights} />
             <div className="filter-bar">
               <label className="search-input">
                 <Search size={18} />
                 <input
-                  aria-label="Search faculty"
-                  placeholder="Search by name or expertise"
+                  aria-label={t("people.searchAria")}
+                  placeholder={t("people.searchPlaceholder")}
                   value={q}
                   onChange={(e) => setQ(e.target.value)}
                 />
               </label>
               <label>
-                Appointment
+                {t("people.appointmentLabel")}
                 <select
                   value={filter}
                   onChange={(e) => setFilter(e.target.value)}
@@ -142,53 +155,42 @@ export function People({ slug }: { slug?: string }) {
                     "Associate Professor",
                     "Professor",
                   ].map((v) => (
-                    <option key={v}>{v}</option>
+                    <option key={v} value={v}>
+                      {t(`people.appointments.${v}`)}
+                    </option>
                   ))}
                 </select>
               </label>
             </div>
             <div className="faculty-grid">
-              {faculty
-                .filter(
-                  (f) =>
-                    `${f.name} ${f.qualification} ${f.description}`
-                      .toLowerCase()
-                      .includes(q.toLowerCase()) &&
-                    (filter === "All" || f.description.includes(filter)),
-                )
-                .map((f) => (
+              {filteredFaculty.map((f) => {
+                const lf = getLocalizedFaculty(f, lang);
+                return (
                   <Link
                     className="faculty-card"
                     href={`/people/faculty/${f.slug}`}
                     key={f.slug}
                   >
-                    {f.image ? (
-                      <img loading="lazy" src={f.image} alt={f.name} />
+                    {lf.image ? (
+                      <img loading="lazy" src={lf.image} alt={lf.name} />
                     ) : (
                       <div className="faculty-placeholder">
                         <UserRound size={60} />
                       </div>
                     )}
                     <div>
-                      <h3>{f.name}</h3>
-                      <p>{f.qualification}</p>
+                      <h3>{lf.name}</h3>
+                      <p>{lf.qualification}</p>
                       <span className="text-link">
-                        View profile <ArrowUpRight size={16} />
+                        {t("people.viewProfile")} <ArrowUpRight size={16} />
                       </span>
                     </div>
                   </Link>
-                ))}
+                );
+              })}
             </div>
-            {!faculty.some(
-              (f) =>
-                `${f.name} ${f.qualification} ${f.description}`
-                  .toLowerCase()
-                  .includes(q.toLowerCase()) &&
-                (filter === "All" || f.description.includes(filter)),
-            ) && (
-              <div className="empty-state">
-                No matching faculty. Try a different name or appointment.
-              </div>
+            {filteredFaculty.length === 0 && (
+              <div className="empty-state">{t("people.emptyState")}</div>
             )}
           </>
         )}

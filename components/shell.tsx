@@ -16,6 +16,43 @@ import {
 } from "lucide-react";
 import { SiteMotion } from "./site-motion";
 import { groups, roles, programs, programPath } from "@/lib/catalog";
+import { useI18n } from "./provider";
+import {
+  getLocalizedGroups,
+  getLocalizedProgram,
+  getLocalizedRole,
+} from "@/lib/i18n";
+
+export function LanguageSwitcher({ className = "" }: { className?: string }) {
+  const { lang, setLang, t } = useI18n();
+  return (
+    <div
+      className={`lang-switch ${className}`.trim()}
+      role="group"
+      aria-label={t("header.languageSelector")}
+    >
+      <button
+        type="button"
+        lang="en"
+        aria-pressed={lang === "en"}
+        className={lang === "en" ? "is-active" : ""}
+        onClick={() => setLang("en")}
+      >
+        English
+      </button>
+      <button
+        type="button"
+        lang="hi"
+        aria-pressed={lang === "hi"}
+        className={lang === "hi" ? "is-active" : ""}
+        onClick={() => setLang("hi")}
+      >
+        हिन्दी
+      </button>
+    </div>
+  );
+}
+
 export function Modal({
   title,
   trigger,
@@ -29,6 +66,7 @@ export function Modal({
   open?: boolean;
   onOpenChange?: (v: boolean) => void;
 }) {
+  const { t } = useI18n();
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       {trigger && <Dialog.Trigger asChild>{trigger}</Dialog.Trigger>}
@@ -37,12 +75,15 @@ export function Modal({
         <Dialog.Content className="modal">
           <div className="modal-heading">
             <Dialog.Title>{title}</Dialog.Title>
-            <Dialog.Close className="icon-button" aria-label="Close dialog">
+            <Dialog.Close
+              className="icon-button"
+              aria-label={t("header.closeDialog")}
+            >
               <X size={21} />
             </Dialog.Close>
           </div>
           <Dialog.Description className="sr-only">
-            {title} options and details
+            {t("header.dialogDescription", { title })}
           </Dialog.Description>
           {children}
         </Dialog.Content>
@@ -50,29 +91,27 @@ export function Modal({
     </Dialog.Root>
   );
 }
+
 export function Login({ trigger }: { trigger?: React.ReactNode }) {
   const [open, setOpen] = useState(false);
+  const { lang, t } = useI18n();
   return (
     <Modal
-      title="Your campus. One portal."
+      title={t("login.modalTitle")}
       open={open}
       onOpenChange={setOpen}
       trigger={
         trigger || (
           <button className="login-button">
-            Portal login <ArrowUpRight size={15} />
+            {t("login.portalLogin")} <ArrowUpRight size={15} />
           </button>
         )
       }
     >
-      <p className="muted">
-        Choose a role to explore the campus portal. No account required.
-      </p>
-      <div className="demo-note">
-        Interactive demonstration · Sample records are saved in this browser.
-      </div>
+      <p className="muted">{t("login.subtitle")}</p>
+      <div className="demo-note">{t("login.demoNote")}</div>
       <div className="role-grid">
-        {roles.map((r, i) => (
+        {roles.map((r) => (
           <Link
             key={r}
             onClick={() => setOpen(false)}
@@ -81,20 +120,10 @@ export function Login({ trigger }: { trigger?: React.ReactNode }) {
             <span className="role-icon">
               <GraduationCap size={22} />
             </span>
-            <strong>Login as {r}</strong>
-            <span>
-              {
-                [
-                  "Results, fees & campus services",
-                  "Courses & marks submission",
-                  "Moderation & result publishing",
-                  "Ledgers, reconciliation & refunds",
-                  "Tenders & procurement",
-                  "Content, programs & people",
-                  "Roles, permissions & all modules",
-                ][i]
-              }
-            </span>
+            <strong>
+              {t("login.loginAs", { role: getLocalizedRole(r, lang) })}
+            </strong>
+            <span>{t(`login.roleSummaries.${r}`)}</span>
             <ArrowUpRight size={18} />
           </Link>
         ))}
@@ -102,23 +131,26 @@ export function Login({ trigger }: { trigger?: React.ReactNode }) {
     </Modal>
   );
 }
+
 export function Header() {
   const path = usePathname();
+  const { lang, t } = useI18n();
   const [menu, setMenu] = useState("");
   const [mobile, setMobile] = useState(false);
   const [search, setSearch] = useState(false);
   const [query, setQuery] = useState("");
   const [contrast, setContrast] = useState(false);
   const [size, setSize] = useState(100);
-  const [hindi, setHindi] = useState(false);
   const [hidden, setHidden] = useState(false);
+
+  const localizedGroups = getLocalizedGroups(lang);
+
   useEffect(() => {
     setMenu("");
     setMobile(false);
   }, [path]);
+
   // Hide the header on scroll down, bring it back on scroll up.
-  // The logo slides out to the left, the actions slide out to the right,
-  // and the nav + brand rows travel up.
   useEffect(() => {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let last = window.scrollY;
@@ -127,7 +159,6 @@ export function Header() {
       ticking = false;
       const y = Math.max(0, window.scrollY);
       const delta = y - last;
-      // ignore tiny jitter and rubber-band overscroll
       if (Math.abs(delta) < 6) return;
       if (y < 90) setHidden(false);
       else setHidden(delta > 0);
@@ -142,10 +173,12 @@ export function Header() {
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+
   useEffect(() => {
     document.documentElement.classList.toggle("high-contrast", contrast);
     document.documentElement.style.fontSize = `${size}%`;
   }, [contrast, size]);
+
   useEffect(() => {
     const fn = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
@@ -160,98 +193,109 @@ export function Header() {
     window.addEventListener("keydown", fn);
     return () => window.removeEventListener("keydown", fn);
   }, []);
-  const links = [
-    ...groups.flatMap((g) => g.links),
-    ...programs.map((p) => [`${p.degree} ${p.name}`, programPath(p)]),
+
+  const searchItems = [
+    ...localizedGroups.flatMap((g, gi) =>
+      g.links.map(([label, href], li) => ({
+        label,
+        href,
+        searchBlob: `${label} ${groups[gi].links[li]?.[0] || ""}`.toLowerCase(),
+      })),
+    ),
+    ...programs.map((p) => {
+      const lp = getLocalizedProgram(p, lang);
+      const displayLabel = `${lp.degree} ${lp.name}`;
+      return {
+        label: displayLabel,
+        href: programPath(p),
+        searchBlob:
+          `${displayLabel} ${p.degree} ${p.name} ${p.code}`.toLowerCase(),
+      };
+    }),
   ];
+  const qLower = query.toLowerCase();
+  const filteredResults = searchItems.filter((item) =>
+    item.searchBlob.includes(qLower),
+  );
+
   return (
     <>
       <a className="skip" href="#main">
-        Skip to content
+        {t("header.skipToContent")}
       </a>
       <div className={hidden ? "utility utility-hidden" : "utility"}>
-        <span>An Institute of National Importance</span>
+        <span>{t("common.nationalImportance")}</span>
         <div>
-          <Link href="/statutory/rti">RTI</Link>
-          <Link href="/tenders">Tenders</Link>
-          <button onClick={() => setHindi(!hindi)}>
-            {hindi ? "English" : "हिन्दी"}
-          </button>
+          <Link href="/statutory/rti">{t("header.rti")}</Link>
+          <Link href="/tenders">{t("header.tenders")}</Link>
+          <LanguageSwitcher />
           <Modal
-            title="Accessibility preferences"
+            title={t("header.accessibilityTitle")}
             trigger={
-              <button aria-label="Accessibility settings">
+              <button aria-label={t("header.accessibilitySettings")}>
                 <Accessibility size={16} />
               </button>
             }
           >
-            <p>Adjust the website to suit your reading preferences.</p>
+            <p>{t("header.accessibilitySubtitle")}</p>
             <label className="toggle">
               <input
                 type="checkbox"
                 checked={contrast}
                 onChange={(e) => setContrast(e.target.checked)}
               />{" "}
-              High contrast
+              {t("header.highContrast")}
             </label>
             <div className="button-row">
               <button
                 className="btn secondary"
                 onClick={() => setSize(Math.max(90, size - 10))}
               >
-                <Minus size={16} /> Text
+                <Minus size={16} /> {t("header.textLabel")}
               </button>
               <span>{size}%</span>
               <button
                 className="btn secondary"
                 onClick={() => setSize(Math.min(130, size + 10))}
               >
-                <Plus size={16} /> Text
+                <Plus size={16} /> {t("header.textLabel")}
               </button>
             </div>
-            <p className="muted">
-              Motion follows your device’s reduced-motion preference.
-            </p>
+            <p className="muted">{t("header.motionNote")}</p>
           </Modal>
           <Login />
         </div>
       </div>
       <header className={hidden ? "site-header header-hidden" : "site-header"}>
         <div className="brand-row">
-          <Link className="brand" href="/" aria-label="IIIT Lucknow home">
+          <Link className="brand" href="/" aria-label={t("header.homeAria")}>
             <span className="brand-mark">
               <img
                 src="/assets/logos/iiitl_main_logo.png"
-                alt="Indian Institute of Information Technology, Lucknow"
+                alt={t("common.instituteName")}
                 width="2269"
                 height="2039"
               />
             </span>
             <span className="brand-name">
-              <strong>
-                {hindi
-                  ? "भारतीय सूचना प्रौद्योगिकी संस्थान, लखनऊ"
-                  : "Indian Institute of Information Technology, Lucknow"}
-              </strong>
+              <strong>{t("common.instituteName")}</strong>
               <span>
-                {hindi
-                  ? "Indian Institute of Information Technology, Lucknow"
-                  : "भारतीय सूचना प्रौद्योगिकी संस्थान, लखनऊ"}
+                {t("common.devanagariName")}
                 <i> · </i>
-                <small>An Institute of National Importance</small>
+                <small>{t("common.nationalImportance")}</small>
               </span>
             </span>
           </Link>
           <div className="brand-actions">
             <button className="search-button" onClick={() => setSearch(true)}>
               <Search size={19} />
-              <span>Find your way</span>
+              <span>{t("header.findYourWay")}</span>
               <kbd>⌘ K</kbd>
             </button>
             <button
               className="mobile-toggle icon-button"
               onClick={() => setMobile(!mobile)}
-              aria-label="Toggle navigation"
+              aria-label={t("header.toggleNav")}
               aria-expanded={mobile}
             >
               {mobile ? <X /> : <Menu />}
@@ -260,22 +304,22 @@ export function Header() {
         </div>
         <nav
           className={mobile ? "nav open" : "nav"}
-          aria-label="Main navigation"
+          aria-label={lang === "hi" ? "मुख्य नेविगेशन" : "Main navigation"}
         >
-          {groups.map((g) => (
-            <div className="nav-item" key={g.name}>
+          {localizedGroups.map((g) => (
+            <div className="nav-item" key={g.path}>
               <button
-                onClick={() => setMenu(menu === g.name ? "" : g.name)}
-                aria-expanded={menu === g.name}
+                onClick={() => setMenu(menu === g.path ? "" : g.path)}
+                aria-expanded={menu === g.path}
                 className={path.startsWith(g.path) ? "active" : ""}
               >
                 {g.name}
-                <span className="nav-plus">{menu === g.name ? "−" : "+"}</span>
+                <span className="nav-plus">{menu === g.path ? "−" : "+"}</span>
               </button>
-              {menu === g.name && (
+              {menu === g.path && (
                 <div className="dropdown">
                   <Link className="dropdown-intro" href={g.path}>
-                    <span>EXPLORE IIIT LUCKNOW</span>
+                    <span>{t("header.exploreKicker")}</span>
                     <strong>{g.name}</strong>
                     <ArrowUpRight />
                   </Link>
@@ -294,7 +338,7 @@ export function Header() {
         </nav>
       </header>
       <Modal
-        title="Find your way around IIITL"
+        title={t("header.searchModalTitle")}
         open={search}
         onOpenChange={setSearch}
       >
@@ -302,88 +346,90 @@ export function Header() {
           <Search size={20} />
           <input
             autoFocus
-            placeholder="Search programs, fees, faculty…"
+            placeholder={t("header.searchPlaceholder")}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
         </div>
         <p className="eyebrow">
-          {query ? "Search results" : "Popular destinations"}
+          {query ? t("header.searchResults") : t("header.popularDestinations")}
         </p>
         <div className="search-results">
-          {links
-            .filter(([n]) => n.toLowerCase().includes(query.toLowerCase()))
-            .slice(0, 12)
-            .map(([n, p]) => (
-              <Link key={n} href={p} onClick={() => setSearch(false)}>
-                {n}
-                <ArrowUpRight size={16} />
-              </Link>
-            ))}
-          {!links.some(([n]) =>
-            n.toLowerCase().includes(query.toLowerCase()),
-          ) && <p>No matches. Try “programs”, “fees”, or “faculty”.</p>}
+          {filteredResults.slice(0, 12).map((item) => (
+            <Link
+              key={item.href + item.label}
+              href={item.href}
+              onClick={() => setSearch(false)}
+            >
+              {item.label}
+              <ArrowUpRight size={16} />
+            </Link>
+          ))}
+          {filteredResults.length === 0 && <p>{t("header.noSearchMatches")}</p>}
         </div>
       </Modal>
     </>
   );
 }
+
 export function Footer() {
+  const { t } = useI18n();
   return (
     <footer>
       <div className="footer-top">
         <div>
           <Link href="/" className="footer-brand">
-            IIIT Lucknow<span>ज्ञानम् अनन्तम्</span>
+            {t("common.instituteShort")}
+            <span>{t("common.motto")}</span>
           </Link>
           <p>
-            Ideas begin here.
+            {t("footer.tagline1")}
             <br />
-            Their impact goes everywhere.
+            {t("footer.tagline2")}
           </p>
         </div>
         <div>
-          <h3>Discover</h3>
-          <Link href="/academics">Academics</Link>
-          <Link href="/research">Research</Link>
-          <Link href="/campus-life">Campus life</Link>
-          <Link href="/placements">Placements</Link>
+          <h3>{t("footer.discover")}</h3>
+          <Link href="/academics">{t("footer.academics")}</Link>
+          <Link href="/research">{t("footer.research")}</Link>
+          <Link href="/campus-life">{t("footer.campusLife")}</Link>
+          <Link href="/placements">{t("footer.placements")}</Link>
         </div>
         <div>
-          <h3>Institute</h3>
-          <Link href="/governance">Governance</Link>
-          <Link href="/statutory/rti">RTI & disclosures</Link>
-          <Link href="/statutory/nirf">NIRF</Link>
-          <Link href="/careers">Careers</Link>
-          <Link href="/directory">All pages</Link>
+          <h3>{t("footer.institute")}</h3>
+          <Link href="/governance">{t("footer.governance")}</Link>
+          <Link href="/statutory/rti">{t("footer.rtiDisclosures")}</Link>
+          <Link href="/statutory/nirf">{t("footer.nirf")}</Link>
+          <Link href="/careers">{t("footer.careers")}</Link>
+          <Link href="/directory">{t("footer.allPages")}</Link>
         </div>
         <div>
-          <h3>Come say hello</h3>
+          <h3>{t("footer.comeSayHello")}</h3>
           <p>
-            Chak Ganjaria, C. G. City
+            {t("footer.addressLine1")}
             <br />
-            Lucknow, Uttar Pradesh 226002
+            {t("footer.addressLine2")}
           </p>
           <Link href="/contact">
-            Contact & directions <ArrowUpRight size={14} />
+            {t("footer.contactDirections")} <ArrowUpRight size={14} />
           </Link>
-          <Link href="/governance/anti-ragging">Student safety & support</Link>
+          <Link href="/governance/anti-ragging">
+            {t("footer.studentSafety")}
+          </Link>
         </div>
       </div>
       <div className="footer-bottom">
+        <span>{t("footer.copyright", { year: new Date().getFullYear() })}</span>
         <span>
-          © {new Date().getFullYear()} Indian Institute of Information
-          Technology, Lucknow
+          {t("footer.demoPreview")}{" "}
+          <Link href="/about/demo">{t("footer.aboutPreview")}</Link>
         </span>
-        <span>
-          Frontend demonstration ·{" "}
-          <Link href="/about/demo">About this preview</Link>
-        </span>
-        <a href="#top">Back to top ↑</a>
+        <a href="#top">{t("footer.backToTop")}</a>
       </div>
     </footer>
   );
 }
+
 export function Shell({ children }: { children: React.ReactNode }) {
   return (
     <div id="top">

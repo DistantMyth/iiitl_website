@@ -1,11 +1,14 @@
 "use client";
 import { useState } from "react";
-import { useDemo } from "./provider";
+import { useDemo, useI18n } from "./provider";
 import { Modal } from "./shell";
 import { PageHero } from "./public-pages";
 import { GalleryCarousel } from "./gallery-carousel";
+import { getLocalizedGalleryAlt } from "@/lib/i18n";
+
 export function Gallery() {
   const { data } = useDemo();
+  const { lang, t } = useI18n();
   const [selected, setSelected] = useState<{ src: string; alt: string } | null>(
     null,
   );
@@ -24,23 +27,25 @@ export function Gallery() {
       ["girls_hostel_galary_2.jpg", "Life in the hostel"],
       ["landing-inner-campustour.jpg", "A walk through campus"],
       ["reception_area.jpg", "Reception and common area"],
-    ].map(([src, alt]) => ({ src: "/assets/images/" + src, alt })),
+    ].map(([file, alt]) => {
+      const src = "/assets/images/" + file;
+      return { src, alt: getLocalizedGalleryAlt(src, alt, lang) };
+    }),
   ];
-  // The carousel repeats the shared sequence when it runs out, so dedupe to
-  // keep the ring even and every card distinct.
   const slides = images.filter(
     (image, index) =>
       images.findIndex((other) => other.src === image.src) === index,
   );
   return (
     <>
-      <PageHero title="A place. A people. A feeling." kicker="CAMPUS GALLERY" />
+      <PageHero title={t("gallery.title")} kicker={t("gallery.kicker")} />
       <section className="section">
         <h2 style={{ marginBottom: 8 }}>
-          Drag, swipe, or use the arrow keys to <em>look around.</em>
+          {t("gallery.headingPre")} <em>{t("gallery.headingAccent")}</em>
         </h2>
         <GalleryCarousel
           slides={slides}
+          label={t("campus.coverflowLabel")}
           onSelect={(slide) => setSelected({ src: slide.src, alt: slide.alt })}
         />
       </section>
@@ -59,7 +64,7 @@ export function Gallery() {
         </div>
       </section>
       <Modal
-        title={selected?.alt || "Campus photograph"}
+        title={selected?.alt || t("gallery.modalFallback")}
         open={!!selected}
         onOpenChange={(v) => !v && setSelected(null)}
       >

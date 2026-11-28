@@ -11,6 +11,7 @@
  * a timer and yields to the reader on hover, focus, drag and touch.
  */
 import * as React from "react";
+import { useI18n } from "./provider";
 
 const cn = (...classes: (string | false | null | undefined)[]) =>
   classes.filter(Boolean).join(" ");
@@ -65,6 +66,7 @@ export function GalleryCarousel({
   className,
   onSelect,
 }: GalleryCarouselProps) {
+  const { t } = useI18n();
   const count = slides.length;
 
   const frameRef = React.useRef<HTMLDivElement>(null);
@@ -391,7 +393,7 @@ export function GalleryCarousel({
           <button
             type="button"
             onClick={() => nudge(-1)}
-            aria-label="Previous photograph"
+            aria-label={t("campus.prevPhoto")}
           >
             ←
           </button>
@@ -401,7 +403,7 @@ export function GalleryCarousel({
           <button
             type="button"
             onClick={() => nudge(1)}
-            aria-label="Next photograph"
+            aria-label={t("campus.nextPhoto")}
           >
             →
           </button>
@@ -414,7 +416,7 @@ export function GalleryCarousel({
             key={slide.src + index}
             type="button"
             className={index === selected ? "is-active" : ""}
-            aria-label={`Go to photograph ${index + 1}`}
+            aria-label={t("campus.goToPhoto", { n: index + 1 })}
             aria-current={index === selected}
             onClick={() => goTo(index)}
           />
@@ -427,7 +429,7 @@ export function GalleryCarousel({
           className="text-link gallery-carousel-open"
           onClick={() => onSelect(active)}
         >
-          View full size <ArrowOut />
+          {t("campus.viewFullSize")} <ArrowOut />
         </button>
       )}
     </div>

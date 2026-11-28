@@ -5,7 +5,6 @@ import { AnimatedWords, CountUp } from "./site-motion";
 import {
   ArrowRight,
   ArrowUpRight,
-  ArrowDown,
   Code2,
   BrainCircuit,
   Network,
@@ -14,11 +13,14 @@ import {
   CalendarDays,
 } from "lucide-react";
 import { programs, programPath } from "@/lib/catalog";
+import { initialState } from "@/lib/demo";
+import { getLocalizedNews, getLocalizedProgram } from "@/lib/i18n";
 import { Logo } from "./logo";
 import { LandingBody } from "./public-pages";
 import { CampusScene } from "./campus-scene";
 import { ImageStreamHero } from "./image-stream-hero";
-import { useDemo } from "./provider";
+import { useDemo, useI18n } from "./provider";
+
 // Backdrop only, so a small, varied set is enough for the corridor to read.
 const STREAM_IMAGES = [
   { src: "/assets/images/landing-inner-campustour.jpg", alt: "" },
@@ -30,13 +32,23 @@ const STREAM_IMAGES = [
   { src: "/assets/images/girls_hostel_galary_2.jpg", alt: "" },
   { src: "/assets/images/table_tennis_team.jpg", alt: "" },
 ];
+
 export function Home({
   news,
 }: {
   news: { title: string; date: string; slug: string }[];
 }) {
   const { data } = useDemo();
+  const { lang, t } = useI18n();
   const [tab, setTab] = useState("Undergraduate");
+
+  const isDefaultHero = data.hero === initialState.hero;
+  const heroTitle =
+    lang === "hi" && isDefaultHero ? t("home.defaultHero") : data.hero;
+  const heroAccent =
+    lang === "hi" && isDefaultHero ? t("home.defaultHeroAccent") : "tomorrow";
+
+  const localizedNews = news.map((item) => getLocalizedNews(item, lang));
 
   return (
     <main id="main">
@@ -46,28 +58,24 @@ export function Home({
         cards={7}
         speed={34}
         axis={58}
-        // The hero is short and wide (about 475px tall), while the corridor
-        // measures every length in cqw -- a percentage of its *width*. The
-        // default exit height therefore projects cards far taller than the hero
-        // and the ribbon gets clipped top and bottom. These values keep the
-        // whole corridor inside the box at any viewport.
         path={{ exitHeight: 21, railExit: 34, turnExit: 22 }}
       >
         <div className="hero-copy">
           <h1>
-            <AnimatedWords text={data.hero} accent="tomorrow" />
+            <AnimatedWords text={heroTitle} accent={heroAccent} />
           </h1>
           <div className="hero-bottom">
             <p>
-              A place for curious minds.
-              <br />A community building what comes next.
+              {t("home.heroSub1")}
+              <br />
+              {t("home.heroSub2")}
             </p>
             <div className="button-row">
               <Link className="btn" href="/academics">
-                Find your program <ArrowUpRight size={18} />
+                {t("home.findProgram")} <ArrowUpRight size={18} />
               </Link>
               <Link className="btn secondary" href="/admissions">
-                Admissions <ArrowRight size={18} />
+                {t("home.admissions")} <ArrowRight size={18} />
               </Link>
             </div>
           </div>
@@ -81,18 +89,18 @@ export function Home({
             <br />
             अनन्तम्
           </b>
-          <i>KNOWLEDGE IS INFINITE</i>
+          <i>{t("common.mottoEnglish")}</i>
         </div>
       </ImageStreamHero>
       <CampusScene />
       <div className="announcement-strip">
         <span className="live-dot" />
-        <strong>On the noticeboard</strong>
-        <Link href={`/news/${news[0]?.slug}`}>
-          {news[0]?.title || "Discover the latest from IIIT Lucknow"}
+        <strong>{t("home.onNoticeboard")}</strong>
+        <Link href={`/news/${localizedNews[0]?.slug}`}>
+          {localizedNews[0]?.title || t("home.noticeFallback")}
         </Link>
         <Link className="notice-all" href="/news">
-          All notices <ArrowRight size={17} />
+          {t("home.allNotices")} <ArrowRight size={17} />
         </Link>
       </div>
       <section
@@ -103,23 +111,17 @@ export function Home({
           <div className="director-message-left">
             <div className="director-message-bg" aria-hidden="true" />
             <div className="director-message-content">
-              <h2 id="director-message-heading">Director&apos;s Message</h2>
-              <p>
-                Welcome to the Indian Institute of Information Technology,
-                Lucknow, an institute of national importance. IIITs have a
-                tradition of producing best-in-class human resources in IT and
-                connecting multi-dimensional aspects of IT such as
-                manufacturing, design, and management.
-              </p>
+              <h2 id="director-message-heading">{t("home.directorHeading")}</h2>
+              <p>{t("home.directorBody")}</p>
               <Link className="director-read-more" href="/about/directorate">
-                Read More
+                {t("home.directorCta")}
               </Link>
             </div>
           </div>
           <div className="director-message-right">
             <img
               src="/assets/images/dr-manindra-agrawal.png"
-              alt="Dr. Manindra Agrawal, Officiating Director, IIIT Lucknow"
+              alt={t("home.directorAlt")}
               className="director-portrait"
             />
           </div>
@@ -130,60 +132,48 @@ export function Home({
           <span className="emblem-plate" aria-hidden="true" />
           <Logo
             variant="square"
-            title="The IIIT Lucknow emblem"
+            title={t("home.emblemTitle")}
             className="emblem-logo"
           />
         </div>
         <div className="emblem-copy">
           <h2>
-            Knowledge, drawn
+            {t("home.emblemHeadingPre")}
             <br />
-            as <em>circuitry.</em>
+            <em>{t("home.emblemHeadingAccent")}</em>
           </h2>
-          <p className="large-copy">
-            The institute seal maps a printed circuit board — the paths a signal
-            takes from input to answer.
-          </p>
-          <p>
-            Traced directly from the crest artwork, the emblem is now vector
-            geometry rather than a bitmap. It stays razor sharp from a phone
-            lock screen to a projector wall, scales to any favicon, and its
-            green details echo the colours of the original institute crest.
-          </p>
+          <p className="large-copy">{t("home.emblemLead")}</p>
+          <p>{t("home.emblemBody")}</p>
           <ul className="emblem-specs">
             <li>
-              <strong>Vector</strong>
-              <span>Scales without pixelation</span>
+              <strong>{t("home.spec1Title")}</strong>
+              <span>{t("home.spec1Desc")}</span>
             </li>
             <li>
-              <strong>1:1</strong>
-              <span>Square mark for avatars &amp; app tiles</span>
+              <strong>{t("home.spec2Title")}</strong>
+              <span>{t("home.spec2Desc")}</span>
             </li>
             <li>
-              <strong>5 inks</strong>
-              <span>Each colour individually addressable</span>
+              <strong>{t("home.spec3Title")}</strong>
+              <span>{t("home.spec3Desc")}</span>
             </li>
           </ul>
           <Link className="text-link" href="/about">
-            Read about the institute identity <ArrowUpRight size={18} />
+            {t("home.emblemCta")} <ArrowUpRight size={18} />
           </Link>
         </div>
       </section>
       <section className="stats-grid section" data-reveal>
         {[
-          [
-            data.stats[0],
-            "Academic programs",
-            "Across computing & allied disciplines",
-          ],
-          [data.stats[1], "B.Tech pathways", "Find your own direction"],
-          [data.stats[2], "Our beginning", "A growing community of innovators"],
-          ["∞", "Possibilities ahead", "Knowledge has no finish line"],
-        ].map(([n, t, d], index) => (
-          <div key={t}>
+          [data.stats[0], t("home.stat1Title"), t("home.stat1Desc")],
+          [data.stats[1], t("home.stat2Title"), t("home.stat2Desc")],
+          [data.stats[2], t("home.stat3Title"), t("home.stat3Desc")],
+          ["∞", t("home.stat4Title"), t("home.stat4Desc")],
+        ].map(([n, title, desc], index) => (
+          <div key={index}>
             <strong>{index < 2 ? <CountUp value={n} /> : n}</strong>
-            <h3>{t}</h3>
-            <span>{d}</span>
+            <h3>{title}</h3>
+            <span>{desc}</span>
           </div>
         ))}
       </section>
@@ -191,23 +181,28 @@ export function Home({
         <div className="section-heading">
           <div>
             <h2>
-              Find your <em>direction.</em>
+              {t("home.programsHeadingPre")}{" "}
+              <em>{t("home.programsHeadingAccent")}</em>
             </h2>
           </div>
           <Link className="text-link" href="/academics">
-            All programs <ArrowUpRight size={18} />
+            {t("home.allPrograms")} <ArrowUpRight size={18} />
           </Link>
         </div>
-        <div className="tabs" role="tablist" aria-label="Program levels">
-          {["Undergraduate", "Postgraduate", "Doctoral"].map((t) => (
+        <div
+          className="tabs"
+          role="tablist"
+          aria-label={t("home.programTabsLabel")}
+        >
+          {["Undergraduate", "Postgraduate", "Doctoral"].map((lvl) => (
             <button
               role="tab"
-              aria-selected={t === tab}
-              key={t}
-              onClick={() => setTab(t)}
+              aria-selected={lvl === tab}
+              key={lvl}
+              onClick={() => setTab(lvl)}
             >
-              {t}
-              <span>{programs.filter((p) => p.level === t).length}</span>
+              {t(`common.levels.${lvl}`)}
+              <span>{programs.filter((p) => p.level === lvl).length}</span>
             </button>
           ))}
         </div>
@@ -216,6 +211,7 @@ export function Home({
             .filter((p) => p.level === tab)
             .map((p, i) => {
               const Icon = [Code2, BrainCircuit, Network, Briefcase][i % 4];
+              const lp = getLocalizedProgram(p, lang);
               return (
                 <Link
                   href={programPath(p)}
@@ -227,12 +223,12 @@ export function Home({
                     <ArrowUpRight size={21} />
                   </div>
                   <span className="eyebrow">
-                    {p.degree} · {p.duration} YEARS
+                    {lp.degree} · {lp.duration} {t("common.years")}
                   </span>
-                  <h3>{p.name}</h3>
-                  <p>{p.description}</p>
+                  <h3>{lp.name}</h3>
+                  <p>{lp.description}</p>
                   <span className="card-link">
-                    Explore program <ArrowRight size={16} />
+                    {t("home.exploreProgram")} <ArrowRight size={16} />
                   </span>
                 </Link>
               );
@@ -245,24 +241,22 @@ export function Home({
           {Array.from({ length: 5 }, (_, i) => (
             <div key={i} className={`research-ring ring-${i}`} />
           ))}
-          <span>WHAT IF?</span>
-          <small>Questions worth pursuing.</small>
+          <span>{t("home.researchWhatIf")}</span>
+          <small>{t("home.researchQuestions")}</small>
         </div>
         <div>
           <h2>
-            The next breakthrough
+            {t("home.researchHeadingLine1")}
             <br />
-            starts with <em>a question.</em>
+            {t("home.researchHeadingPre")}{" "}
+            <em>{t("home.researchHeadingAccent")}</em>
           </h2>
-          <p>
-            From intelligent systems to wireless communication, our researchers
-            connect deep expertise with problems that matter.
-          </p>
+          <p>{t("home.researchBody")}</p>
           <div className="research-links">
             {[
-              ["Artificial intelligence", "/research/cdsai"],
-              ["Wireless communication", "/research/wcarl"],
-              ["Ideas into enterprises", "/research/create"],
+              [t("home.researchLink1"), "/research/cdsai"],
+              [t("home.researchLink2"), "/research/wcarl"],
+              [t("home.researchLink3"), "/research/create"],
             ].map(([n, p]) => (
               <Link href={p} key={p}>
                 {n}
@@ -271,37 +265,37 @@ export function Home({
             ))}
           </div>
           <Link className="text-link" href="/research">
-            Explore research at IIITL <ArrowRight size={17} />
+            {t("home.exploreResearch")} <ArrowRight size={17} />
           </Link>
         </div>
       </section>
-      {/* The same campus-life content the /campus-life page shows, so the
-          two never drift apart. LandingBody is that page minus its
-          <PageHero>, which the homepage already has. */}
       <LandingBody type="campus-life" />
       <section className="section news-section" data-reveal>
         <div className="section-heading">
           <div>
             <h2>
-              Happening <em>here.</em>
+              {t("home.happeningPre")} <em>{t("home.happeningAccent")}</em>
             </h2>
           </div>
           <Link className="text-link" href="/news">
-            News & announcements <ArrowUpRight size={18} />
+            {t("home.newsAnnouncements")} <ArrowUpRight size={18} />
           </Link>
         </div>
         <div className="news-grid">
-          {news.slice(0, 3).map((n, i) => (
+          {localizedNews.slice(0, 3).map((n) => (
             <Link className="news-card" key={n.slug} href={`/news/${n.slug}`}>
               <h3>{n.title}</h3>
               <div>
                 <span>
                   <CalendarDays size={14} />
-                  {new Date(n.date).toLocaleDateString("en-IN", {
-                    day: "numeric",
-                    month: "short",
-                    year: "numeric",
-                  })}
+                  {new Date(n.date).toLocaleDateString(
+                    lang === "hi" ? "hi-IN" : "en-IN",
+                    {
+                      day: "numeric",
+                      month: "short",
+                      year: "numeric",
+                    },
+                  )}
                 </span>
                 <ArrowUpRight size={21} />
               </div>
@@ -311,12 +305,13 @@ export function Home({
       </section>
       <section className="vision-banner">
         <h2>
-          Somewhere between
+          {t("home.visionLine1")}
           <br />
-          <em>“what if”</em> and <em>“what’s next”.</em>
+          <em>{t("home.visionAccent1")}</em> {t("home.visionAnd")}{" "}
+          <em>{t("home.visionAccent2")}</em>
         </h2>
         <Link className="btn white" href="/admissions">
-          Begin at IIIT Lucknow <MoveUpRight size={18} />
+          {t("home.beginAtIIITL")} <MoveUpRight size={18} />
         </Link>
       </section>
     </main>

@@ -50,7 +50,11 @@ function classify(line: string): Block {
   }
 
   // A short, title-ish line right after the page's first line.
-  if (raw.length <= 70 && !/[.;:]$/.test(raw) && /[A-Z]/.test(raw[0])) {
+  if (
+    raw.length <= 70 &&
+    !/[.;:।]$/.test(raw) &&
+    /^[A-Z\u0900-\u097F]/.test(raw)
+  ) {
     return { kind: "h2", text: raw };
   }
 
@@ -83,7 +87,11 @@ export function legacyBlocks(text: string): Block[] {
     if (first) {
       // The scrape leads with the institute name on every page, and the hero
       // above already states it. Drop it rather than repeat it.
-      if (/^Indian Institute of Information Technology/i.test(block.text)) {
+      if (
+        /^(Indian Institute of Information Technology|भारतीय सूचना प्रौद्योगिकी संस्थान)/i.test(
+          block.text,
+        )
+      ) {
         first = false;
         continue;
       }
@@ -100,7 +108,7 @@ export function legacyBlocks(text: string): Block[] {
       (prev.kind === "h2" || prev.kind === "h3") &&
       block.kind === "p" &&
       block.text.length <= 80 &&
-      !/[.;:]$/.test(block.text) &&
+      !/[.;:।]$/.test(block.text) &&
       /^[A-Z]/.test(block.text)
     ) {
       // The source put the clause number and its title on separate lines.
@@ -110,7 +118,7 @@ export function legacyBlocks(text: string): Block[] {
     if (
       prev &&
       (prev.kind === "p" || prev.kind === "lead") &&
-      !/[.!?:;]$/.test(prev.text) &&
+      !/[.!?:;।]$/.test(prev.text) &&
       block.kind === "p" &&
       /^[a-z(]/.test(block.text)
     ) {
