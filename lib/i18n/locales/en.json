@@ -1,0 +1,953 @@
+{
+  "meta": {
+    "homeTitle": "IIIT Lucknow — Learn. Innovate. Build. Impact."
+  },
+  "common": {
+    "instituteName": "Indian Institute of Information Technology, Lucknow",
+    "instituteShort": "IIIT Lucknow",
+    "nationalImportance": "An Institute of National Importance",
+    "devanagariName": "भारतीय सूचना प्रौद्योगिकी संस्थान, लखनऊ",
+    "motto": "ज्ञानम् अनन्तम्",
+    "mottoEnglish": "KNOWLEDGE IS INFINITE",
+    "home": "Home",
+    "all": "All",
+    "years": "YEARS",
+    "yearsLower": "years",
+    "credits": "credits",
+    "levels": {
+      "Undergraduate": "Undergraduate",
+      "Postgraduate": "Postgraduate",
+      "Doctoral": "Doctoral"
+    },
+    "courseArea": {
+      "All": "All",
+      "Core": "Core",
+      "Elective": "Elective"
+    },
+    "statuses": {
+      "Active": "Active",
+      "Extended": "Extended",
+      "Archived": "Archived",
+      "Under evaluation": "Under evaluation",
+      "Awarded": "Awarded",
+      "Corrigenda": "Corrigenda",
+      "Paid": "Paid",
+      "Pending": "Pending",
+      "Partial": "Partial",
+      "Draft": "Draft",
+      "Submitted": "Submitted",
+      "Returned": "Returned",
+      "Approved": "Approved",
+      "Published": "Published",
+      "Needs action": "Needs action",
+      "ActiveUser": "Active",
+      "Suspended": "Suspended"
+    },
+    "storageFull": "Browser storage is full. This change is available until you refresh.",
+    "demoResetToast": "Demo reset to its starting state."
+  },
+  "header": {
+    "skipToContent": "Skip to content",
+    "rti": "RTI",
+    "tenders": "Tenders",
+    "languageSelector": "Select language",
+    "accessibilitySettings": "Accessibility settings",
+    "accessibilityTitle": "Accessibility preferences",
+    "accessibilitySubtitle": "Adjust the website to suit your reading preferences.",
+    "highContrast": "High contrast",
+    "textLabel": "Text",
+    "motionNote": "Motion follows your device’s reduced-motion preference.",
+    "homeAria": "IIIT Lucknow home",
+    "findYourWay": "Find your way",
+    "toggleNav": "Toggle navigation",
+    "exploreKicker": "EXPLORE IIIT LUCKNOW",
+    "searchModalTitle": "Find your way around IIITL",
+    "searchPlaceholder": "Search programs, fees, faculty…",
+    "searchResults": "Search results",
+    "popularDestinations": "Popular destinations",
+    "noSearchMatches": "No matches. Try “programs”, “fees”, or “faculty”.",
+    "closeDialog": "Close dialog",
+    "dialogDescription": "{title} options and details"
+  },
+  "login": {
+    "modalTitle": "Your campus. One portal.",
+    "portalLogin": "Portal login",
+    "subtitle": "Choose a role to explore the campus portal. No account required.",
+    "demoNote": "Interactive demonstration · Sample records are saved in this browser.",
+    "loginAs": "Login as {role}",
+    "roleSummaries": {
+      "Student": "Results, fees & campus services",
+      "Faculty": "Courses & marks submission",
+      "Exam Cell": "Moderation & result publishing",
+      "Accounts": "Ledgers, reconciliation & refunds",
+      "Registrar": "Tenders & procurement",
+      "Institute Admin": "Content, programs & people",
+      "Super Admin": "Roles, permissions & all modules"
+    }
+  },
+  "footer": {
+    "tagline1": "Ideas begin here.",
+    "tagline2": "Their impact goes everywhere.",
+    "discover": "Discover",
+    "academics": "Academics",
+    "research": "Research",
+    "campusLife": "Campus life",
+    "placements": "Placements",
+    "institute": "Institute",
+    "governance": "Governance",
+    "rtiDisclosures": "RTI & disclosures",
+    "nirf": "NIRF",
+    "careers": "Careers",
+    "allPages": "All pages",
+    "comeSayHello": "Come say hello",
+    "addressLine1": "Chak Ganjaria, C. G. City",
+    "addressLine2": "Lucknow, Uttar Pradesh 226002",
+    "contactDirections": "Contact & directions",
+    "studentSafety": "Student safety & support",
+    "copyright": "© {year} Indian Institute of Information Technology, Lucknow",
+    "demoPreview": "Frontend demonstration ·",
+    "aboutPreview": "About this preview",
+    "backToTop": "Back to top ↑"
+  },
+  "home": {
+    "defaultHero": "Shaping a smarter tomorrow.",
+    "defaultHeroAccent": "tomorrow",
+    "heroSub1": "A place for curious minds.",
+    "heroSub2": "A community building what comes next.",
+    "findProgram": "Find your program",
+    "admissions": "Admissions",
+    "campusLabel": "IIIT Lucknow campus",
+    "campusWordmark": "IIIT LUCKNOW",
+    "campusAlt": "The blue glass facade of IIIT Lucknow’s academic building",
+    "campusCaption": "A world of possibility. Right here in Lucknow.",
+    "onNoticeboard": "On the noticeboard",
+    "noticeFallback": "Discover the latest from IIIT Lucknow",
+    "allNotices": "All notices",
+    "directorHeading": "Director’s Message",
+    "directorBody": "Welcome to the Indian Institute of Information Technology, Lucknow, an institute of national importance. IIITs have a tradition of producing best-in-class human resources in IT and connecting multi-dimensional aspects of IT such as manufacturing, design, and management.",
+    "directorCta": "Read More",
+    "directorAlt": "Dr. Manindra Agrawal, Officiating Director, IIIT Lucknow",
+    "emblemTitle": "The IIIT Lucknow emblem",
+    "emblemHeadingPre": "Knowledge, drawn",
+    "emblemHeadingAccent": "as circuitry.",
+    "emblemLead": "The institute seal maps a printed circuit board — the paths a signal takes from input to answer.",
+    "emblemBody": "Traced directly from the crest artwork, the emblem is now vector geometry rather than a bitmap. It stays razor sharp from a phone lock screen to a projector wall, scales to any favicon, and its green details echo the colours of the original institute crest.",
+    "spec1Title": "Vector",
+    "spec1Desc": "Scales without pixelation",
+    "spec2Title": "1:1",
+    "spec2Desc": "Square mark for avatars & app tiles",
+    "spec3Title": "5 inks",
+    "spec3Desc": "Each colour individually addressable",
+    "emblemCta": "Read about the institute identity",
+    "stat1Title": "Academic programs",
+    "stat1Desc": "Across computing & allied disciplines",
+    "stat2Title": "B.Tech pathways",
+    "stat2Desc": "Find your own direction",
+    "stat3Title": "Our beginning",
+    "stat3Desc": "A growing community of innovators",
+    "stat4Title": "Possibilities ahead",
+    "stat4Desc": "Knowledge has no finish line",
+    "programsHeadingPre": "Find your",
+    "programsHeadingAccent": "direction.",
+    "allPrograms": "All programs",
+    "programTabsLabel": "Program levels",
+    "exploreProgram": "Explore program",
+    "researchWhatIf": "WHAT IF?",
+    "researchQuestions": "Questions worth pursuing.",
+    "researchHeadingLine1": "The next breakthrough",
+    "researchHeadingPre": "starts with",
+    "researchHeadingAccent": "a question.",
+    "researchBody": "From intelligent systems to wireless communication, our researchers connect deep expertise with problems that matter.",
+    "researchLink1": "Artificial intelligence",
+    "researchLink2": "Wireless communication",
+    "researchLink3": "Ideas into enterprises",
+    "exploreResearch": "Explore research at IIITL",
+    "happeningPre": "Happening",
+    "happeningAccent": "here.",
+    "newsAnnouncements": "News & announcements",
+    "visionLine1": "Somewhere between",
+    "visionAccent1": "“what if”",
+    "visionAnd": "and",
+    "visionAccent2": "“what’s next”.",
+    "beginAtIIITL": "Begin at IIIT Lucknow"
+  },
+  "academics": {
+    "kicker": "ACADEMICS",
+    "defaultTitle": "Make your next move.",
+    "defaultDescription": "From your first line of code to an original research contribution. Find the program that fits your curiosity.",
+    "degree": "Degree",
+    "level": "Level",
+    "duration": "Duration",
+    "learning": "Learning",
+    "onCampus": "On campus",
+    "foundationTitle": "A foundation for what’s next.",
+    "foundationBody": "Coursework, practical learning, and independent projects help you connect theory with real challenges.",
+    "admissionPathway": "Admission pathway",
+    "pathwayUG": "Explore the JEE Main and JoSAA / CSAB counselling route.",
+    "pathwayMtech": "Explore GATE and CCMT counselling.",
+    "pathwayOther": "Consult the program’s admission notice for selection criteria and application dates.",
+    "eligibilityNote": "Eligibility and dates must be checked against the official current notice.",
+    "admissionGuide": "Admission guide",
+    "yourResources": "Your academic resources",
+    "exploreCurriculum": "Explore the curriculum",
+    "academicCalendar": "Academic calendar",
+    "feesScholarships": "Fees & scholarships",
+    "meetFaculty": "Meet the faculty",
+    "searchAria": "Search programs",
+    "searchPlaceholder": "Search programs",
+    "exploreProgramArrow": "Explore program →"
+  },
+  "curriculum": {
+    "title": "Follow your curiosity.",
+    "kicker": "COURSE EXPLORER",
+    "description": "Explore subjects, credits, prerequisites, and what you’ll learn each semester.",
+    "demoNote": "Sample curriculum · Course allocations and assessment policies will be replaced with approved institutional data.",
+    "programLabel": "Program",
+    "semesterLabel": "Semester",
+    "subjectTypeLabel": "Subject type",
+    "findSubjectLabel": "Find a subject",
+    "findSubjectPlaceholder": "Name or course code",
+    "semesterHeading": "Semester {n}",
+    "printPdf": "Print / save PDF",
+    "illustrativeMeta": "Illustrative course set · 21 credits · {program}",
+    "colCourse": "Course",
+    "colSubject": "Subject",
+    "colType": "Type",
+    "colLtp": "L–T–P",
+    "colCredits": "Credits",
+    "colDetails": "Details",
+    "syllabusBtn": "Syllabus",
+    "subjectDetailsFallback": "Subject details",
+    "badgeCredits": "{code} · {credits} credits",
+    "whatYouLearn": "What you’ll learn",
+    "prerequisites": "Prerequisites",
+    "assessmentHeading": "Illustrative assessment",
+    "assessmentText": "Continuous assessment 20% · Mid-semester 30% · End-semester 50%",
+    "downloadSyllabus": "Download syllabus",
+    "syllabusFileHeader": "DEMONSTRATION SYLLABUS",
+    "syllabusFilePrereq": "Prerequisite"
+  },
+  "admissions": {
+    "title": "Your future starts here.",
+    "kicker": "ADMISSIONS",
+    "description": "An ambitious community. A world of questions. A place to make your mark.",
+    "clearPath": "A clear path to IIITL.",
+    "steps": {
+      "Undergraduate": [
+        "Explore the four B.Tech programs",
+        "Check JEE Main eligibility and results",
+        "Register for JoSAA / CSAB counselling",
+        "Complete seat acceptance and reporting"
+      ],
+      "Postgraduate": [
+        "Choose your postgraduate program",
+        "Check program-specific eligibility",
+        "Apply through CCMT or the institute notice",
+        "Complete selection and admission formalities"
+      ],
+      "Doctoral": [
+        "Explore research areas and supervisors",
+        "Read the doctoral admission notice",
+        "Submit application and supporting documents",
+        "Participate in the selection process"
+      ]
+    },
+    "stepDescs": [
+      "Choose the direction that matches your interests.",
+      "Read the official notice for the current admission cycle.",
+      "Keep required academic documents ready.",
+      "Follow the instructions published by the admissions section."
+    ],
+    "panelTitle": "Everything you need to begin.",
+    "panelDesc": "Dates, fees, eligibility, and seat availability are governed by the official admission notices.",
+    "programCatalog": "Program catalog",
+    "feeStructure": "Fee structure",
+    "scholarships": "Scholarships",
+    "contactAdmissions": "Contact admissions",
+    "officialInfoCta": "Official application information",
+    "faqHeading": "Questions before you apply?",
+    "faqs": [
+      {
+        "q": "How do I apply for a B.Tech program?",
+        "a": "Undergraduate admissions follow the JEE Main and JoSAA / CSAB route. Consult the current counselling and institute notices."
+      },
+      {
+        "q": "Can I visit the campus?",
+        "a": "Contact the institute in advance to discuss visiting arrangements."
+      },
+      {
+        "q": "Where can I find fees and financial support?",
+        "a": "Visit Fees & Scholarships for the source documents and available scholarship information."
+      }
+    ]
+  },
+  "calendar": {
+    "title": "Make room for what matters.",
+    "kicker": "ACADEMIC CALENDAR",
+    "description": "Teaching, examinations, institute events, and important dates in one place.",
+    "demoNote": "Illustrative calendar · Verify academic dates against the official calendar before planning.",
+    "monthLabel": "Month",
+    "exportIcs": "Export month to calendar",
+    "weekdays": ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
+    "onCalendar": "On the calendar",
+    "noEvents": "No events in this demo month.",
+    "eventTypes": {
+      "Academic": "Academic",
+      "Holiday": "Holiday",
+      "Research": "Research"
+    },
+    "events": {
+      "2026-09-14": "Mid-semester examinations",
+      "2026-10-02": "Gandhi Jayanti",
+      "2026-10-12": "Research seminar",
+      "2026-11-23": "End-semester examinations",
+      "2026-12-21": "ANTIC 2026 conference"
+    }
+  },
+  "tenders": {
+    "title": "Opportunities to build together.",
+    "kicker": "TENDERS & PROCUREMENT",
+    "description": "Procurement notices, bid timelines, and corrigenda, organised in one place.",
+    "demoNote": "Demonstration tender records · Not invitations to bid.",
+    "searchPlaceholder": "Search tenders",
+    "searchAria": "Search tenders",
+    "closingMeta": "Closing {date} · {days} days remaining",
+    "gemLink": "Government e-Marketplace",
+    "modalFallback": "Tender",
+    "closingDateLabel": "Closing date: {date}",
+    "corrigendum": "Corrigendum",
+    "downloadNotice": "Download demo notice",
+    "downloadHeader": "DEMONSTRATION ONLY"
+  },
+  "contact": {
+    "title": "Good conversations start here.",
+    "kicker": "CONTACT & VISIT",
+    "description": "Find us in Lucknow. Connect with the people who can help.",
+    "heading": "Come find your perspective.",
+    "address1": "Indian Institute of Information Technology, Lucknow",
+    "address2": "Chak Ganjaria, C. G. City",
+    "address3": "Lucknow, Uttar Pradesh 226002, India",
+    "openDirections": "Open directions",
+    "buildingAlt": "IIIT Lucknow academic building",
+    "directoryLink": "Official contact directory",
+    "formGrievanceTitle": "Submit a grievance",
+    "formConnectTitle": "Let’s connect.",
+    "formNote": "Demo form: your request stays in this browser and is not sent to the institute.",
+    "yourName": "Your name",
+    "email": "Email",
+    "emailOptional": "(optional for anonymous requests)",
+    "regarding": "Regarding",
+    "grievanceTopics": [
+      "Student grievance",
+      "Anti-ragging",
+      "Internal complaints"
+    ],
+    "enquiryTopics": [
+      "Admissions",
+      "Industry collaboration",
+      "Research collaboration",
+      "International collaboration",
+      "Press & media"
+    ],
+    "yourMessage": "Your message",
+    "submitBtn": "Save demo request",
+    "savedStatus": "Saved locally. Tracking ID: {id}",
+    "savedToast": "Request saved in this browser. No message was sent."
+  },
+  "legacy": {
+    "kicker": "INSTITUTE INFORMATION",
+    "nirfTitle": "NIRF disclosures",
+    "fallbackBody": "This section brings together the institute’s information and resources for {title}.",
+    "pendingNote": "Approved content and documents for this section are pending institutional review. No official records have been invented for this preview.",
+    "viewOriginal": "View original institute page",
+    "resourcesHeading": "Resources & documents",
+    "formsDownloads": "Forms & downloads",
+    "contactInstitute": "Contact the institute",
+    "sourceDisclaimer": "Legacy source documents open on the original host. Their availability and currency require verification."
+  },
+  "news": {
+    "title": "The latest from our community.",
+    "kicker": "NEWS & ANNOUNCEMENTS",
+    "searchAria": "Search notices",
+    "searchPlaceholder": "Search notices and events",
+    "demoPublication": "Demo publication",
+    "readNotice": "Read notice",
+    "noMatches": "No matching announcements. Try a broader search.",
+    "showMore": "Show more announcements ({count} remaining)",
+    "detailFallback": "Read the full announcement and its attachments on the original institute website.",
+    "officialNoticeCta": "Official notice & attachments ↗"
+  },
+  "campus": {
+    "widePhotoAlt": "An institutional celebration at IIIT Lucknow",
+    "coverflowHeadingPre": "Moments worth",
+    "coverflowHeadingAccent": "staying for.",
+    "coverflowLabel": "Campus moments",
+    "photoModalFallback": "Campus photograph",
+    "marqueeHeadingPre": "There is more to",
+    "marqueeHeadingAccent": "the routine.",
+    "choreoLabel": "Moments across campus",
+    "choreoCaptions": {
+      "campus": "Our campus",
+      "explore": "Room to explore",
+      "practice": "Learning in practice",
+      "milestones": "Milestones together"
+    },
+    "choreoAlts": {
+      "campus": "IIIT Lucknow campus",
+      "explore": "A view across the IIIT Lucknow campus",
+      "practice": "Laboratory facilities at IIIT Lucknow",
+      "milestones": "Convocation celebrations at IIIT Lucknow"
+    },
+    "prevPhoto": "Previous photograph",
+    "nextPhoto": "Next photograph",
+    "goToPhoto": "Go to photograph {n}",
+    "viewFullSize": "View full size"
+  },
+  "landing": {
+    "titles": {
+      "campus-life": "This is where you belong.",
+      "research": "Ask bigger questions.",
+      "governance": "Built on responsibility.",
+      "placements": "Built here. Bound for everywhere.",
+      "careers": "Help shape what comes next.",
+      "about": "A community of curious minds."
+    },
+    "kickers": {
+      "campus-life": "CAMPUS LIFE",
+      "research": "RESEARCH",
+      "governance": "GOVERNANCE",
+      "placements": "PLACEMENTS",
+      "careers": "CAREERS",
+      "about": "ABOUT"
+    },
+    "placementsHeading": "Connect talent with opportunity.",
+    "placementsBody": "Explore recruitment opportunities, connect with the placement team, and discover the programs that prepare our students for industry.",
+    "placementsPortalCta": "Official placement portal",
+    "forRecruiters": "For recruiters",
+    "forRecruitersBody": "Discuss campus hiring, internships, and industry partnerships with the institute.",
+    "contactIndustry": "Contact industry relations →",
+    "committeeCardDesc": "Institutional leadership, responsibilities, and source documents.",
+    "cards": {
+      "campus-life": [
+        {
+          "title": "Clubs & societies",
+          "desc": "Find your people in technical, cultural, literary, and sports communities."
+        },
+        {
+          "title": "Hostels & mess",
+          "desc": "Your home on campus, everyday meals, and support."
+        },
+        {
+          "title": "Counselling & wellbeing",
+          "desc": "Space to talk, listen, and look after yourself."
+        },
+        {
+          "title": "Campus gallery",
+          "desc": "A glimpse of the moments that make us."
+        }
+      ],
+      "research": [
+        {
+          "title": "CDSAI",
+          "desc": "Data science and artificial intelligence research."
+        },
+        {
+          "title": "WCARL",
+          "desc": "Wireless communication and advanced research."
+        },
+        {
+          "title": "CREATE",
+          "desc": "Incubation, entrepreneurship, and ideas in action."
+        },
+        {
+          "title": "Publications",
+          "desc": "Explore the work of our faculty and researchers."
+        }
+      ],
+      "careers": [
+        {
+          "title": "Faculty positions",
+          "desc": "Teaching and research opportunities."
+        },
+        {
+          "title": "Non-teaching positions",
+          "desc": "Support our academic community."
+        },
+        {
+          "title": "Project opportunities",
+          "desc": "Contribute to funded research."
+        }
+      ],
+      "about": [
+        {
+          "title": "Meet our faculty",
+          "desc": "Research interests and academic profiles."
+        },
+        {
+          "title": "Explore programs",
+          "desc": "Computing, business, and allied disciplines."
+        },
+        {
+          "title": "Industry collaboration",
+          "desc": "Connect with the institute."
+        }
+      ]
+    }
+  },
+  "clubs": {
+    "defaultTitle": "Find your kind of people.",
+    "fallbackClub": "Campus community",
+    "kicker": "CLUBS & SOCIETIES",
+    "description": "Build something. Take the stage. Start a conversation. There’s a community for your curiosity.",
+    "cardDesc": "A place to learn together, share your work, and participate in campus activities.",
+    "findEvents": "Find events →",
+    "exploreStudent": "Explore as a student",
+    "exploreCommunity": "Explore community"
+  },
+  "directory": {
+    "title": "Everything, in one place.",
+    "kicker": "SITE DIRECTORY",
+    "searchPlaceholder": "Search all institute pages"
+  },
+  "services": {
+    "kicker": "STUDENT LIFE & SUPPORT",
+    "hostels": {
+      "heroTitle": "A home for your next chapter.",
+      "heroDesc": "Campus accommodation, everyday meals, and the people who help you settle in.",
+      "photoAlt": "Campus hostel facilities",
+      "heading": "Make yourself at home.",
+      "body": "Explore room allotment information and campus support. The student portal demonstrates your room assignment, daily mess menu, and a maintenance request workflow.",
+      "asideHeading": "Your campus essentials",
+      "links": ["Room allotment", "Official forms", "Fee structure"]
+    },
+    "sports": {
+      "heroTitle": "Show up. Team up. Play.",
+      "heroDesc": "Make space for movement, teamwork, and a little friendly competition.",
+      "photoAlt": "IIIT Lucknow table tennis team",
+      "heading": "Find your team.",
+      "body": "Campus sports bring students together through recreation and competition. Explore the sports community and discover activities through campus announcements.",
+      "asideHeading": "Find the right support",
+      "links": ["Sports community", "Campus events"]
+    },
+    "counselling": {
+      "heroTitle": "You don’t have to figure it out alone.",
+      "heroDesc": "Find a starting point for academic, personal, and campus concerns.",
+      "photoAlt": "IIIT Lucknow campus",
+      "heading": "A good place to start.",
+      "body": "Whether you’re settling into campus life, managing academic pressure, or looking for support, contact the institute for current counselling services and appointment arrangements.",
+      "asideHeading": "Find the right support",
+      "links": [
+        "Contact the institute",
+        "Student grievance committee",
+        "Anti-ragging support",
+        "Internal Complaints Committee"
+      ]
+    },
+    "exploreStudentServices": "Explore student services",
+    "studentPortalNote": "Room records, menus, and requests in the portal are illustrative. Confirm operational details with the institute.",
+    "rti": {
+      "heading": "RTI application preview",
+      "desc": "Illustrative fee calculator. Verify the applicable rules, exemptions, and payment process with the CPIO before filing.",
+      "pagesLabel": "Requested copy pages",
+      "exemptLabel": "Demonstrate fee exemption",
+      "estimateLabel": "Demo estimate",
+      "sampleNote": "Sample calculation: ₹10 application + ₹2 per page. Not a payment demand."
+    },
+    "research": {
+      "kicker": "RESEARCH & INNOVATION",
+      "connectFaculty": "Connect with faculty",
+      "collabHeading": "Good questions bring people together.",
+      "collabBody": "Discover research interests, connect with the institute, and explore opportunities to collaborate.",
+      "collabCta": "Discuss a collaboration",
+      "sourceHeading": "Explore the source",
+      "sourceBody": "Current publications, laboratory rosters, grants, and incubation opportunities will be populated from approved institute records.",
+      "sourceCta": "Official research resources",
+      "items": {
+        "wcarl": {
+          "title": "Wireless Communication & Advanced Research Lab",
+          "description": "Explore wireless systems, communication technologies, and the research questions behind a more connected world.",
+          "areas": [
+            "Wireless networks",
+            "Communication systems",
+            "Signal processing"
+          ]
+        },
+        "create": {
+          "title": "CREATE. Build what comes next.",
+          "description": "A starting point for student ideas, entrepreneurship, and research with a path to practical impact.",
+          "areas": [
+            "Idea exploration",
+            "Mentorship & incubation",
+            "Industry connections"
+          ]
+        },
+        "publications": {
+          "title": "Ideas, shared with the world.",
+          "description": "Explore the institute’s research output through the institutional research information network and faculty profiles.",
+          "areas": [
+            "Faculty research profiles",
+            "Publications & citations",
+            "Collaboration opportunities"
+          ]
+        }
+      }
+    }
+  },
+  "people": {
+    "defaultTitle": "Meet the minds behind the ideas.",
+    "kicker": "FACULTY & RESEARCHERS",
+    "defaultDesc": "Teachers, researchers, and mentors. Discover the people who make learning at IIIT Lucknow possible.",
+    "academicProfile": "Academic profile",
+    "profileDesc": "Explore the original profile for research interests, publications, teaching, and collaboration details.",
+    "fullProfile": "Full official profile",
+    "irinsLink": "Institutional research information",
+    "researchCentres": "Explore research centres",
+    "directoryNote": "Directory data comes from the supplied official website snapshot and requires approval before launch.",
+    "searchAria": "Search faculty",
+    "searchPlaceholder": "Search by name or expertise",
+    "appointmentLabel": "Appointment",
+    "appointments": {
+      "All": "All",
+      "Assistant Professor": "Assistant Professor",
+      "Associate Professor": "Associate Professor",
+      "Professor": "Professor"
+    },
+    "viewProfile": "View profile",
+    "emptyState": "No matching faculty. Try a different name or appointment.",
+    "carouselLabel": "Faculty highlights",
+    "slideOf": "{current} of {total}",
+    "prevFaculty": "Previous faculty member",
+    "nextFaculty": "Next faculty member"
+  },
+  "gallery": {
+    "title": "A place. A people. A feeling.",
+    "kicker": "CAMPUS GALLERY",
+    "headingPre": "Drag, swipe, or use the arrow keys to",
+    "headingAccent": "look around.",
+    "modalFallback": "Campus photograph"
+  },
+  "demoAbout": {
+    "title": "A preview of a connected campus.",
+    "kicker": "ABOUT THIS DEMONSTRATION",
+    "heading": "Built to explore.",
+    "p1": "This frontend demonstrates the public website and seven role-based workspaces. Public legacy content was imported from the supplied website snapshot. Academic records, fee amounts, tender records, calendars, users, and workflow states are illustrative.",
+    "p2": "Demo changes and your selected language preference are saved in this browser. There is no real authentication, payment processing, email dispatch, AI service, or official document certification. Use the English / हिन्दी switcher in the top bar to switch the entire website immediately.",
+    "subHeading": "Try a connected workflow",
+    "p3": "Login as Faculty, submit marks, switch to Exam Cell to approve and publish, then switch to Student to view results. Start a no-dues request as Student, approve department stages as Super Admin, reconcile fees as Accounts, and complete clearance.",
+    "exploreLink": "Explore the website →"
+  },
+  "notFound": {
+    "eyebrow": "404 · A SMALL DETOUR",
+    "titleLine1": "Let’s get you",
+    "titleLine2": "back on course.",
+    "body": "This page isn’t in the new campus map.",
+    "returnHome": "Return home ↗",
+    "browseAll": "Browse all pages"
+  },
+  "portal": {
+    "campusPortal": "CAMPUS PORTAL",
+    "yourWorkspace": "YOUR WORKSPACE",
+    "navAria": "Portal navigation",
+    "switchRole": "Switch role",
+    "resetModalTitle": "Reset the demonstration?",
+    "resetMenuBtn": "Reset demo data",
+    "resetBody": "This clears local edits, results, fee changes, and requests for every demo role in this browser.",
+    "resetConfirm": "Reset demo",
+    "backToWebsite": "Back to website",
+    "headerPortal": "Campus portal",
+    "headerModuleFallback": "Module",
+    "demoBadge": "DEMO WORKSPACE",
+    "demoNote": "Demo mode · Sample records · Changes stay in this browser · No real authentication, payment, or email delivery.",
+    "studentEyebrow": "BCSAI2023001 · ACADEMIC YEAR 2026–27",
+    "roleWorkspace": "{role} WORKSPACE",
+    "welcomeStudent": "Welcome back, Aarav.",
+    "welcomeStaff": "Welcome to your workspace.",
+    "unauthorizedTitle": "This workspace doesn’t include that module.",
+    "returnOverview": "Return to overview",
+    "modules": {
+      "overview": "Overview",
+      "results": "My results",
+      "fees": "Fees & ledger",
+      "no-dues": "No-dues clearance",
+      "hostel": "Hostel & mess",
+      "requests": "Service requests",
+      "grades": "Marks & grading",
+      "moderation": "Result moderation",
+      "accounts": "Student ledgers",
+      "clearance": "Clearance approvals",
+      "content": "Website content",
+      "tenders": "Tender management",
+      "users": "People & access",
+      "roles": "Roles & permissions",
+      "audit": "Audit activity",
+      "curriculum": "Curriculum",
+      "media": "Media & brochures"
+    },
+    "audit": {
+      "heading": "Local activity log",
+      "empty": "No activity yet. Changes to the demo will appear here."
+    },
+    "overview": {
+      "currentSemester": "Current semester",
+      "semesterValue": "III",
+      "programShort": "B.Tech CSAI",
+      "results": "Results",
+      "published": "Published",
+      "awaitingRelease": "Awaiting release",
+      "examCell": "Examination cell",
+      "feesPending": "Fees pending",
+      "hostelMessLedger": "Hostel & mess ledger",
+      "clearance": "Clearance",
+      "deptApprovals": "Department approvals",
+      "gradeSubmission": "Grade submission",
+      "batchLabel": "CS301 · Batch 2023",
+      "studentRecords": "Student records",
+      "demoCohort": "Demonstration cohort",
+      "pendingFees": "Pending fees",
+      "sampleLedger": "Sample student ledger",
+      "openRequests": "Open requests",
+      "campusServices": "Campus services",
+      "nextSteps": "Your next steps",
+      "connectedEyebrow": "A CONNECTED CAMPUS",
+      "connectedLine1": "One place.",
+      "connectedLine2": "More possibilities.",
+      "connectedBody": "Explore your academic journey, keep track of campus services, and stay connected to what’s happening.",
+      "openCalendar": "Open academic calendar",
+      "recentActivity": "Recent activity",
+      "recentEmpty": "Your demo activity will appear here as you explore the portal."
+    },
+    "grades": {
+      "program": "Program",
+      "batch": "Batch",
+      "assignedCourse": "Assigned course",
+      "courseOption": "CS301 — Design & Analysis of Algorithms",
+      "downloadTemplate": "Download Excel template",
+      "readingWorkbook": "Reading workbook…",
+      "importExcel": "Import completed Excel",
+      "feedbackPrefix": "Exam Cell feedback:",
+      "colStudent": "Student",
+      "colQuiz": "Quiz /20",
+      "colMid": "Midsem /30",
+      "colEnd": "Endsem /50",
+      "colTotal": "Total /100",
+      "colGp": "GP",
+      "gradingNote": "Illustrative absolute grading. This demo course has no lab component.",
+      "submitBtn": "Submit for moderation",
+      "errSize": "Please select a workbook smaller than 2 MB.",
+      "errRowCount": "The workbook must contain one header and exactly three student rows.",
+      "errMarks": "Check roll numbers and marks: quiz 0–20, midsem 0–30, endsem 0–50.",
+      "errUnreadable": "Unable to read the workbook.",
+      "errGen": "Could not generate workbook.",
+      "toastImported": "Workbook validated and imported. Review before submitting.",
+      "toastSubmitted": "Submitted to Exam Cell. Switch roles to review."
+    },
+    "moderation": {
+      "eyebrow": "CS301 · B.TECH CSAI · BATCH 2023",
+      "heading": "Review the course submission.",
+      "colRoll": "Roll number",
+      "colName": "Name",
+      "colTotal": "Total",
+      "colGp": "Grade points",
+      "noteLabel": "Moderation note",
+      "notePlaceholder": "Explain a requested correction or approval.",
+      "returnBtn": "Return for correction",
+      "approveBtn": "Approve grades",
+      "publishBtn": "Publish results",
+      "toastReturned": "Returned to faculty with your feedback.",
+      "toastApproved": "Approved. Ready to publish.",
+      "toastPublished": "Results published in the student demo. No email was sent.",
+      "helpText": "Faculty must submit before moderation. Publication makes results visible in the Student workspace."
+    },
+    "results": {
+      "eyebrow": "DEMONSTRATION GRADE CARD · NOT AN OFFICIAL TRANSCRIPT",
+      "heading": "Semester III · 2026–27",
+      "unpublishedTitle": "Your results haven’t been published yet.",
+      "unpublishedBody": "Complete the Faculty submission and Exam Cell approval workflow to see this semester’s grade card.",
+      "switchRoleBtn": "Switch demo role",
+      "studentMeta": "Aarav Sharma · BCSAI2023001 · B.Tech CSAI",
+      "sgpa": "SGPA",
+      "cgpa": "CGPA",
+      "creditsCount": "{count} credits",
+      "priorCredits": "Includes 40 prior demo credits at 8.40",
+      "colCourse": "Course",
+      "colSubject": "Subject",
+      "colCredits": "Credits",
+      "colGp": "Grade points",
+      "disclaimer": "CS301 uses the submitted marks. Other course grades and previous credits are seeded demo values.",
+      "printBtn": "Print / save grade card as PDF"
+    },
+    "finance": {
+      "heading": "Student fee ledger",
+      "exportExcel": "Export Excel",
+      "findStudent": "Find student",
+      "findPlaceholder": "BCSAI2023001 or Aarav Sharma",
+      "studentHeader": "B.Tech CSAI",
+      "colCategory": "Fee category",
+      "colAmount": "Amount",
+      "colStatus": "Status",
+      "colRef": "Transaction reference",
+      "colReceipt": "Receipt",
+      "download": "Download",
+      "receiptHeader": "DEMONSTRATION RECEIPT — NOT VALID FOR PAYMENT",
+      "outstandingBalance": "Outstanding balance",
+      "noStudent": "No matching student in the demo cohort.",
+      "reconcileHeading": "Reconcile a payment",
+      "feeLabel": "Fee",
+      "utrLabel": "Bank / UTR reference",
+      "utrPlaceholder": "DEMO-UTR-001",
+      "markPaidBtn": "Mark as paid",
+      "importBank": "Import bank reconciliation",
+      "paymentOptionsHeading": "Payment options",
+      "paymentOptionsBody": "For the demonstration, accounts staff can reconcile fees by switching to the Accounts role. Real payments are not processed here.",
+      "switchStaffBtn": "Switch to a staff demo",
+      "errSize": "Workbook must be smaller than 2 MB.",
+      "errRows": "Expected four fee records.",
+      "errFormat": "Preserve fee categories and amounts, use Paid / Pending / Partial, and provide a UTR for paid records.",
+      "errInvalid": "Invalid workbook.",
+      "errExport": "Export failed.",
+      "toastReconciled": "Demo bank records reconciled.",
+      "toastMarkedPaid": "Payment marked paid in the demo ledger."
+    },
+    "clearance": {
+      "eyebrow": "BCSAI2023001 · AARAV SHARMA",
+      "heading": "Seven steps. One clearance.",
+      "approvedCount": "{count} of 7 approved",
+      "reasonLabel": "Reason",
+      "reasons": ["Graduation", "Withdrawal", "Caution money refund"],
+      "bankLabel": "Demo bank reference (use sample data only)",
+      "bankPlaceholder": "DEMO-BANK-001",
+      "initiateBtn": "Initiate clearance",
+      "toastInitiated": "Clearance request initiated. Switch to the staff roles to review.",
+      "noRequest": "No clearance request yet. Initiate one in the Student workspace.",
+      "summaryLine": "Reason: {reason} · Demo bank reference: {bank}",
+      "stageDescs": [
+        "Academic credits and requirements",
+        "Library returns and outstanding fines",
+        "Laboratory assets and equipment",
+        "Room inspection and vacation",
+        "Mess balance reconciliation",
+        "Sports equipment returns",
+        "Final balance and refund verification"
+      ],
+      "approveBtn": "Approve",
+      "needsActionBtn": "Needs action",
+      "toastStageApproved": "{stage} approved.",
+      "reviewNoteLabel": "Review note",
+      "reviewNotePlaceholder": "Reason for clarification or approval",
+      "workflowNote": "Approvals follow the stage order. Faculty handles labs; Accounts handles final clearance. Use Super Admin to demonstrate the other department approvals. Accounts requires a zero outstanding balance.",
+      "clearedHeading": "All departments cleared.",
+      "clearedBody": "Illustrative caution deposit: ₹10,000 · Deductions: ₹0 · Refund preview: ₹10,000. No refund is executed.",
+      "printCertBtn": "Print demo clearance certificate",
+      "demoCertNote": "DEMO CERTIFICATE · No official signature or verification QR"
+    },
+    "requests": {
+      "heading": "How can we help?",
+      "typeLabel": "Request type",
+      "enquiryType": "Enquiry",
+      "types": [
+        "Bonafide certificate",
+        "Transcript",
+        "Leave application",
+        "Hostel maintenance",
+        "Fee clarification",
+        "Grievance"
+      ],
+      "detailsLabel": "Details",
+      "submitBtn": "Submit demo request",
+      "toastSaved": "Request saved locally.",
+      "yourRequests": "Your requests",
+      "empty": "No requests yet. Submit one above to see its status here."
+    },
+    "hostel": {
+      "homeHeading": "Your campus home.",
+      "sampleBadge": "Sample allotment",
+      "roomMeta": "Hostel A · Room 214 · Shared accommodation",
+      "reportIssueBtn": "Report a maintenance issue",
+      "menuHeading": "Daily mess menu",
+      "dayLabel": "Day",
+      "days": [
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Friday",
+        "Saturday",
+        "Sunday"
+      ],
+      "breakfast": "Breakfast",
+      "lunch": "Lunch",
+      "dinner": "Dinner",
+      "breakfastMon": "Poha, fruit & tea",
+      "breakfastOther": "Paratha, curd & tea",
+      "lunchFri": "Rajma, rice & salad",
+      "lunchOther": "Dal, rice, roti & vegetables",
+      "dinnerSun": "Paneer, roti & rice",
+      "dinnerOther": "Seasonal vegetables, dal & roti",
+      "menuNote": "Illustrative menu for the demonstration.",
+      "rulesLink": "Hostel rules & official resources →"
+    },
+    "content": {
+      "heading": "Make the first impression.",
+      "headlineLabel": "Homepage headline",
+      "statLabels": ["Program count", "B.Tech pathways", "Established year"],
+      "saveBtn": "Save homepage",
+      "previewBtn": "Preview website",
+      "toastUpdated": "Homepage updated in this browser.",
+      "publishHeading": "Publish an announcement",
+      "titleLabel": "Title",
+      "announcementLabel": "Announcement",
+      "publishBtn": "Publish demo notice",
+      "toastNoticeAdded": "Notice added to the public news page."
+    },
+    "tenderManager": {
+      "heading": "Manage tender lifecycle",
+      "tenderLabel": "Tender",
+      "statusLabel": "Status",
+      "closingDateLabel": "Closing date",
+      "corrigendumLabel": "Corrigendum",
+      "autoSaveNote": "Changes save locally as you edit.",
+      "previewBtn": "Preview procurement page",
+      "newHeading": "New tender notice",
+      "refLabel": "Reference number",
+      "titleLabel": "Title",
+      "descLabel": "Description",
+      "createBtn": "Create tender",
+      "toastAdded": "Tender added."
+    },
+    "access": {
+      "rolesHeading": "Design the right access.",
+      "usersHeading": "People in your campus.",
+      "disclaimer": "These controls demonstrate administration only. Client-side role selection is not authentication or authorization.",
+      "permHeading": "Custom role permission preview",
+      "permNote": "Permission selections are stored for review; they do not alter the predefined demo workspaces.",
+      "roleLabel": "Role",
+      "suspend": "Suspend",
+      "reactivate": "Reactivate",
+      "newUserName": "New user name",
+      "addUserBtn": "Add demo user",
+      "toastAdded": "Demo user added."
+    },
+    "curriculumEditor": {
+      "heading": "Assigned subject: CS301",
+      "meta": "Design & Analysis of Algorithms · 5 credits · 3–1–2",
+      "label": "Syllabus description",
+      "saveBtn": "Save syllabus",
+      "toastSaved": "Course description saved locally.",
+      "note": "This editing preview is separate from the sample public course catalog pending academic approval."
+    },
+    "media": {
+      "heading": "Campus media library",
+      "imageDescLabel": "Image description",
+      "imageDescPlaceholder": "Describe the image for screen readers",
+      "addImageBtn": "Add image",
+      "toastSize": "Use an image smaller than 700 KB for local storage.",
+      "toastAdded": "Image added to the demo gallery.",
+      "moveEarlier": "Move earlier",
+      "brochureHeading": "Admission brochure replacement preview",
+      "choosePdf": "Choose PDF",
+      "noFile": "No replacement selected.",
+      "toastPdf": "Filename recorded. Production will upload the document.",
+      "note": "File selection demonstrates the workflow. PDF contents are not stored or published."
+    }
+  }
+}

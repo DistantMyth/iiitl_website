@@ -3,6 +3,7 @@ import "@fontsource/manrope/latin-400.css";
 import "@fontsource/manrope/latin-500.css";
 import "@fontsource/manrope/latin-600.css";
 import "@fontsource/manrope/latin-700.css";
+import "@fontsource-variable/baloo-2";
 import "@fontsource/newsreader/latin-400-italic.css";
 import "@fontsource-variable/outfit";
 import "./globals.css";

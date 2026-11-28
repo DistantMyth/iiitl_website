@@ -1,5 +1,4 @@
 import { notFound, redirect } from "next/navigation";
-import Link from "next/link";
 import { Shell } from "@/components/shell";
 import { Portal } from "@/components/portal";
 import {
@@ -11,10 +10,11 @@ import {
   Contact,
   LegacyPage,
   NewsPage,
+  NewsDetail,
+  DemoAbout,
   Landing,
   Clubs,
   Directory,
-  PageHero,
 } from "@/components/public-pages";
 import {
   StudentServices,
@@ -24,10 +24,11 @@ import {
 import { People } from "@/components/people";
 import faculty from "@/lib/faculty.json";
 import { Gallery } from "@/components/gallery";
-import { aliases, roles, programs, committees, slugify } from "@/lib/catalog";
+import { aliases, roles, programs } from "@/lib/catalog";
 import legacy from "@/lib/legacy.json";
 import news from "@/lib/news.json";
 import type { Metadata } from "next";
+
 export async function generateMetadata({
   params,
 }: {
@@ -44,6 +45,7 @@ export async function generateMetadata({
       slug[0] === "dashboard" ? { index: false, follow: false } : undefined,
   };
 }
+
 export default async function Page({
   params,
 }: {
@@ -88,29 +90,7 @@ export default async function Page({
       (n) => decodeURIComponent(n.slug) === decodeURIComponent(slug[1]),
     );
     if (!n) notFound();
-    content = (
-      <>
-        <PageHero
-          title={n.title}
-          kicker="NEWS & ANNOUNCEMENTS"
-          description={n.date}
-        />
-        <article className="section prose">
-          <p>
-            {n.text ||
-              "Read the full announcement and its attachments on the original institute website."}
-          </p>
-          <a
-            className="btn secondary"
-            href={n.source}
-            target="_blank"
-            rel="noreferrer"
-          >
-            Official notice & attachments ↗
-          </a>
-        </article>
-      </>
-    );
+    content = <NewsDetail item={n} />;
   } else if (
     [
       "/campus-life/hostels",
@@ -140,40 +120,7 @@ export default async function Page({
     slug.length === 1
   )
     content = <Landing type={slug[0]} />;
-  else if (path === "/about/demo")
-    content = (
-      <>
-        <PageHero
-          title="A preview of a connected campus."
-          kicker="ABOUT THIS DEMONSTRATION"
-        />
-        <article className="section prose">
-          <h2>Built to explore.</h2>
-          <p>
-            This frontend demonstrates the public website and seven role-based
-            workspaces. Public legacy content was imported from the supplied
-            website snapshot. Academic records, fee amounts, tender records,
-            calendars, users, and workflow states are illustrative.
-          </p>
-          <p>
-            Demo changes are saved in this browser. There is no real
-            authentication, payment processing, email dispatch, AI service, or
-            official document certification. The Hindi control demonstrates
-            bilingual branding; full content translation is pending.
-          </p>
-          <h3>Try a connected workflow</h3>
-          <p>
-            Login as Faculty, submit marks, switch to Exam Cell to approve and
-            publish, then switch to Student to view results. Start a no-dues
-            request as Student, approve department stages as Super Admin,
-            reconcile fees as Accounts, and complete clearance.
-          </p>
-          <Link href="/" className="text-link">
-            Explore the website →
-          </Link>
-        </article>
-      </>
-    );
+  else if (path === "/about/demo") content = <DemoAbout />;
   else {
     const explicit = aliases[path];
     const s = slug[0] === "legacy" ? slug[1] : explicit || slug.at(-1);
@@ -198,17 +145,18 @@ export default async function Page({
         "/people/alumni",
       ].includes(path);
     if (!p && !known) notFound();
-    const title =
-      path === "/statutory/nirf"
-        ? "NIRF disclosures"
-        : slug
-            .at(-1)!
-            .split("-")
-            .map((s) => s[0].toUpperCase() + s.slice(1))
-            .join(" ");
+    const title = slug
+      .at(-1)!
+      .split("-")
+      .map((s) => s[0].toUpperCase() + s.slice(1))
+      .join(" ");
     content = (
       <>
-        <LegacyPage page={p} title={title} />
+        <LegacyPage
+          page={p}
+          title={title}
+          isNirf={path === "/statutory/nirf"}
+        />
         {path === "/statutory/rti" && <RtiExtras />}
       </>
     );

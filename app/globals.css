@@ -56,7 +56,9 @@ body {
   margin: 0;
   color: var(--navy);
   background: var(--white);
-  font-family: "Manrope", "Segoe UI", Arial, sans-serif;
+  font-family:
+    "Manrope", "Baloo 2 Variable", "Noto Sans Devanagari", "Segoe UI", Arial,
+    sans-serif;
   font-size: 15px;
   line-height: 1.65;
 }
@@ -3159,6 +3161,7 @@ details p {
 @media print {
   .site-header,
   .utility,
+  .lang-switch,
   footer,
   .portal-sidebar,
   .portal-header,
@@ -3338,7 +3341,6 @@ details p {
 .section-head .eyebrow {
   color: var(--green);
 }
-
 
 /* Chips and pills read as green. */
 .chips button,
@@ -4076,4 +4078,262 @@ details p {
   .faculty-carousel-card {
     animation: none;
   }
+}
+
+/* ============================================================
+   Director's Message section (homepage)
+   Inset 50:50 panel elevated over a recessed backdrop stage
+   ============================================================ */
+.director-message-section {
+  position: relative;
+  width: 100%;
+  padding: clamp(40px, 4.2vw, 56px) 0 clamp(20px, 2.2vw, 32px);
+}
+.director-message-section::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 42% 0;
+  background-color: #e8f1f8;
+  border-bottom: 1px solid var(--border);
+  pointer-events: none;
+}
+.director-message-frame {
+  position: relative;
+  z-index: 1;
+  width: min(82vw, 1180px);
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  align-items: stretch;
+  background-color: #ffffff;
+  box-shadow:
+    0 24px 56px -12px rgba(11, 42, 69, 0.24),
+    0 8px 22px -6px rgba(11, 42, 69, 0.12),
+    0 0 0 1px rgba(11, 53, 82, 0.06);
+}
+.director-message-left {
+  position: relative;
+  overflow: hidden;
+  background-color: #1e2f42;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  padding: clamp(44px, 4.8vw, 68px) clamp(34px, 4.6vw, 64px);
+  min-height: clamp(420px, 31vw, 490px);
+}
+.director-message-bg {
+  position: absolute;
+  inset: 0;
+  background-image: url("/assets/images/screenshot-from-2019-11-20-23-28-29.png");
+  background-size: cover;
+  background-position: center;
+  filter: blur(3px);
+  transform: scale(1.05);
+}
+.director-message-bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(20, 36, 54, 0.34);
+}
+.director-message-content {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 520px;
+}
+.director-message-content h2,
+.high-contrast .director-message-content h2 {
+  color: #ffffff;
+  font-size: clamp(25px, 2vw, 29px);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: 0;
+  margin: 0 0 20px;
+}
+.director-message-content p,
+.high-contrast .director-message-content p {
+  color: #ffffff;
+  font-size: clamp(15px, 1.15vw, 17px);
+  font-weight: 400;
+  line-height: 1.7;
+  text-align: justify;
+  margin: 0 0 28px;
+}
+.director-read-more {
+  display: inline-block;
+  background-color: #3db166;
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.2;
+  padding: 14px 30px;
+  border-radius: 2px;
+  border: 0;
+  text-decoration: none;
+  transition: background-color 0.15s ease;
+}
+.director-read-more:hover {
+  background-color: #339956;
+  color: #ffffff;
+}
+.director-read-more:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 3px;
+}
+.high-contrast .director-read-more {
+  background-color: #268547;
+  color: #ffffff;
+}
+.director-message-right {
+  position: relative;
+  width: 100%;
+  min-height: clamp(420px, 31vw, 490px);
+  overflow: hidden;
+  background-color: #bae3f7;
+}
+.director-portrait {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 52% 20%;
+  display: block;
+}
+@media (max-width: 1024px) {
+  .director-message-section {
+    padding: 32px 0 20px;
+  }
+  .director-message-frame {
+    width: min(90vw, 940px);
+  }
+  .director-message-left {
+    padding: 38px 30px;
+    min-height: 390px;
+  }
+  .director-message-right {
+    min-height: 390px;
+  }
+}
+@media (max-width: 767px) {
+  .director-message-section {
+    padding: 24px 0 16px;
+  }
+  .director-message-frame {
+    width: calc(100% - 32px);
+    grid-template-columns: 1fr;
+  }
+  .director-message-left {
+    min-height: 0;
+    padding: 36px 24px;
+  }
+  .director-message-right {
+    min-height: 0;
+    aspect-ratio: 700 / 550;
+  }
+}
+
+/* ============================================================
+   Language Switcher & Devanagari Typography Support
+   ============================================================ */
+.lang-switch {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  border-radius: 999px;
+  border: 1px solid #ffffff38;
+  background: #001f3640;
+  gap: 2px;
+  flex-shrink: 0;
+}
+.lang-switch button {
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: #dcecf7;
+  white-space: nowrap;
+  transition:
+    background-color 0.16s,
+    color 0.16s;
+}
+.lang-switch button:hover {
+  color: #ffffff;
+}
+.lang-switch button.is-active {
+  background: #ffffff;
+  color: var(--blue-700);
+  text-shadow: none;
+}
+.portal-lang-switch {
+  border-color: var(--border);
+  background: var(--gray);
+}
+.portal-lang-switch button {
+  color: var(--muted);
+}
+.portal-lang-switch button:hover {
+  color: var(--navy);
+}
+.portal-lang-switch button.is-active {
+  background: var(--blue);
+  color: #ffffff;
+}
+@media (max-width: 760px) {
+  .lang-switch button {
+    padding: 2px 7px;
+    font-size: 10px;
+  }
+}
+@media (max-width: 420px) {
+  .utility > div {
+    gap: 8px;
+  }
+  .utility > span {
+    max-width: 115px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+html[lang="hi"] h1,
+html[lang="hi"] h2,
+html[lang="hi"] h3,
+html[lang="hi"] .hero-copy h1,
+html[lang="hi"] .large-copy,
+html[lang="hi"] .faculty-carousel-stat {
+  letter-spacing: 0;
+  line-height: 1.3;
+}
+html[lang="hi"] em {
+  font-family: "Baloo 2 Variable", "Noto Sans Devanagari", sans-serif;
+  font-style: normal;
+  font-weight: 600;
+}
+html[lang="hi"] .hero-copy h1 em {
+  display: inline;
+}
+html[lang="hi"] .motion-word-mask {
+  padding: 0.24em 0.04em;
+  margin: -0.24em -0.04em;
+}
+html[lang="hi"] .eyebrow,
+html[lang="hi"] .dropdown-intro span,
+html[lang="hi"] .campus-caption,
+html[lang="hi"] .marquee-caption small,
+html[lang="hi"] .sidebar-caption,
+html[lang="hi"] .portal-brand small {
+  letter-spacing: 0.02em;
+}
+html[lang="hi"] .nav {
+  gap: clamp(18px, 2.4vw, 34px);
+}
+html[lang="hi"] .nav-item > button {
+  gap: 12px;
+  white-space: nowrap;
 }

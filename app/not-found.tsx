@@ -1,20 +1,25 @@
+"use client";
 import Link from "next/link";
+import { useDocumentTitle, useI18n } from "@/components/provider";
+
 export default function NotFound() {
+  const { t } = useI18n();
+  useDocumentTitle(`404 · ${t("common.instituteShort")}`);
   return (
     <main className="not-found">
-      <span className="eyebrow">404 · A SMALL DETOUR</span>
+      <span className="eyebrow">{t("notFound.eyebrow")}</span>
       <h1>
-        Let’s get you
+        {t("notFound.titleLine1")}
         <br />
-        back on course.
+        {t("notFound.titleLine2")}
       </h1>
-      <p>This page isn’t in the new campus map.</p>
+      <p>{t("notFound.body")}</p>
       <div className="button-row">
         <Link className="btn" href="/">
-          Return home ↗
+          {t("notFound.returnHome")}
         </Link>
         <Link className="btn secondary" href="/directory">
-          Browse all pages
+          {t("notFound.browseAll")}
         </Link>
       </div>
     </main>

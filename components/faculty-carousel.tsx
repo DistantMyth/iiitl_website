@@ -20,6 +20,7 @@
  * person's name, and the two images become portrait + department.
  */
 import * as React from "react";
+import { useI18n } from "./provider";
 
 const cn = (...classes: (string | false | null | undefined)[]) =>
   classes.filter(Boolean).join(" ");
@@ -51,9 +52,11 @@ export function FacultyCarousel({
   items,
   autoPlayInterval = 6000,
   pauseOnHover = true,
-  label = "Faculty highlights",
+  label,
   className,
 }: FacultyCarouselProps) {
+  const { t } = useI18n();
+  const carouselLabel = label || t("people.carouselLabel");
   const count = items.length;
   const [index, setIndex] = React.useState(0);
   const [paused, setPaused] = React.useState(false);
@@ -140,7 +143,7 @@ export function FacultyCarousel({
         key={slide.id}
         role="group"
         aria-roledescription="slide"
-        aria-label={`${active + 1} of ${count}`}
+        aria-label={t("people.slideOf", { current: active + 1, total: count })}
       >
         <div className="faculty-carousel-body">
           <h3 className="faculty-carousel-stat">{slide.stat}</h3>
@@ -188,7 +191,7 @@ export function FacultyCarousel({
       <div
         className="faculty-carousel-tabs"
         role="tablist"
-        aria-label={label}
+        aria-label={carouselLabel}
         onKeyDown={onTabsKeyDown}
       >
         {items.map((item, i) => {
@@ -222,7 +225,7 @@ export function FacultyCarousel({
         <button
           type="button"
           onClick={() => nudge(-1)}
-          aria-label="Previous faculty member"
+          aria-label={t("people.prevFaculty")}
         >
           &larr;
         </button>
@@ -232,7 +235,7 @@ export function FacultyCarousel({
         <button
           type="button"
           onClick={() => nudge(1)}
-          aria-label="Next faculty member"
+          aria-label={t("people.nextFaculty")}
         >
           &rarr;
         </button>
